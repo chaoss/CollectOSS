@@ -6,9 +6,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename= 'favicon/apple-touch-icon.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename= 'favicon/favicon-32x32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename= 'favicon/favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180"
+        href="{{ url_for('static', filename= 'favicon/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32"
+        href="{{ url_for('static', filename= 'favicon/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16"
+        href="{{ url_for('static', filename= 'favicon/favicon-16x16.png') }}">
     <link rel="manifest" href="{{ url_for('static', filename= 'favicon/site.webmanifest') }}">
     <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
 
@@ -16,7 +19,8 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
     <link href="{{ url_for('static', filename= 'css/dashboard.css') }}" rel="stylesheet">
 
@@ -25,7 +29,9 @@
 
 <body>
     <!-- Bootstrap Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
     {% include 'notifications.j2' %}
     <div class="container-fluid h-100 d-flex flex-column fixed-top" style="height: 100%;">
         <div class="row flex-fill" style="height: inherit;">
@@ -139,19 +145,25 @@
                                     {% for section in config.items() %}
                                     <div class="accordion-item">
                                         <h2 class="accordion-header" id="{{ section[0] }}-panel-heading">
-                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#{{ section[0]|escape_ID }}-panel" aria-expanded="false" aria-controls="{{ section[0] }}-panel">
+                                            <button class="accordion-button collapsed" type="button"
+                                                data-bs-toggle="collapse"
+                                                data-bs-target="#{{ section[0]|escape_ID }}-panel" aria-expanded="false"
+                                                aria-controls="{{ section[0] }}-panel">
                                                 {{ section[0] }}
                                             </button>
                                         </h2>
-                                        <div id="{{ section[0] }}-panel" class="accordion-collapse collapse" aria-labelledby="{{ section[0] }}-panel-heading">
+                                        <div id="{{ section[0] }}-panel" class="accordion-collapse collapse"
+                                            aria-labelledby="{{ section[0] }}-panel-heading">
                                             <div class="accordion-body">
                                                 {% for setting in section[1].items() %}
                                                 <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12">
                                                     <div class="form-group">
-                                                        <label for="config_{{ section[0] }}_{{ setting[0] }}" class="mb-1">{{ setting[0] }}</label>
+                                                        <label for="config_{{ section[0] }}_{{ setting[0] }}"
+                                                            class="mb-1">{{ setting[0] }}</label>
                                                         <div class="input-group">
                                                             <div class="input-group-prepend">
-                                                                <span class="input-group-text" id="basic-addon1"><i class="bi bi-check"></i></span>
+                                                                <span class="input-group-text" id="basic-addon1"><i
+                                                                        class="bi bi-check"></i></span>
                                                             </div>
                                                             <input type="text" section="{{ section[0] }}"
                                                                 setting="{{ setting[0] }}"
