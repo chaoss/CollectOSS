@@ -64,6 +64,12 @@
                                     class="ms-2 d-none d-md-inline">Configuration</span>
                             </a>
                         </li>
+                        <li>
+                            <a id="worker-oauth-link" href="#worker-oauth" class="nav-link px-sm-0 px-2">
+                                <i class="fs-5 bi-key"></i><span class="ms-2 d-none d-md-inline">Worker Oauth
+                                    Keys</span>
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -173,6 +179,126 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Worker Oauth Keys Section -->
+                    <div id="worker-oauth-div" hidden>
+                        <h1>Worker Oauth Keys</h1>
+
+                        <!-- Filter input for the keys table -->
+                        <div class="mb-3">
+                            <input type="text" id="worker-oauth-filter" class="form-control"
+                                placeholder="Filter keys...">
+                        </div>
+
+                        <!-- Valid Keys Table -->
+                        <h2>Valid Keys</h2>
+                        <div class="display-table table-responsive rounded w3-animate-opacity">
+                            <table class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th><a href="#" class="sorting-link">Key ID</a></th>
+                                        <th><a href="#" class="sorting-link">Platform</a></th>
+                                        <th><a href="#" class="sorting-link">Token</a></th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="worker-oauth-valid-body">
+                                    <tr>
+                                        <td>1</td>
+                                        <td>GitHub</td>
+                                        <td>
+                                            <code id="worker-key-1" data-key="gho_ABCDEF123456">**************</code>
+                                            <button class="btn btn-sm btn-outline-secondary"
+                                                onclick="toggleKey('worker-key-1')">Show</button>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-danger btn-sm" onclick="deleteKey(1)">Delete</button>
+                                        </td>
+                                    </tr>
+                                    {# Add more rows with dummy data as needed #}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Invalid Keys Table -->
+                        <h2 class="mt-4">Invalid Keys</h2>
+                        <div class="display-table table-responsive rounded w3-animate-opacity">
+                            <table class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th><a href="#" class="sorting-link">Key ID</a></th>
+                                        <th><a href="#" class="sorting-link">Platform</a></th>
+                                        <th><a href="#" class="sorting-link">Token</a></th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="worker-oauth-invalid-body">
+                                    <tr>
+                                        <td>2</td>
+                                        <td>GitLab</td>
+                                        <td>
+                                            <code id="worker-key-2" data-key="glp_ABCDEF654321">**************</code>
+                                            <button class="btn btn-sm btn-outline-secondary"
+                                                onclick="toggleKey('worker-key-2')">Show</button>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-danger btn-sm" onclick="deleteKey(2)">Delete</button>
+                                        </td>
+                                    </tr>
+                                    {# Add more rows with dummy data as needed #}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Form to Add New Worker Oauth Key -->
+                        <h2 class="mt-4">Add New Worker Oauth Key</h2>
+                        <div class="card">
+                            <div class="card-body">
+                                <form id="worker-oauth-add-form">
+                                    <div class="row g-2 align-items-center">
+                                        <div class="col-md-3">
+                                            <label for="workerPlatformSelect" class="form-label">Platform</label>
+                                            <select class="form-select" id="workerPlatformSelect" name="platform">
+                                                <option value="github">GitHub</option>
+                                                <option value="gitlab">GitLab</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <label for="workerApiKeyInput" class="form-label">API Key</label>
+                                            <input type="text" class="form-control" id="workerApiKeyInput"
+                                                name="api_key" placeholder="e.g. gho_XXXXXXXXXXXX or glp_XXXXXXXXXXXX">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label d-block">&nbsp;</label>
+                                            <button type="button" class="btn btn-primary w-100"
+                                                onclick="saveWorkerKey()">Add Key</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {# End Worker Oauth Keys Section #}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal (used for key deletion) -->
+    <div class="modal fade" id="confirmation-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Are You Sure?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="modal-text"></p>
+                </div>
+                <div class="modal-footer">
+                    <button id="confirmation-button" type="button" class="btn btn-primary"
+                        data-bs-dismiss="modal">Continue</button>
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Cancel</button>
                 </div>
             </div>
         </div>
@@ -281,6 +407,60 @@
                 cooldownTimer = setTimeout(submitEntry, entryCooldown, event.target, icon);
             });
         }
+    </script>
+
+    <!-- Worker Oauth Keys Scripts -->
+    <script type="text/javascript">
+        // Toggle token visibility for Worker Oauth Keys
+        function toggleKey(elementId) {
+            var el = document.getElementById(elementId);
+            var btn = el.nextElementSibling;
+            var actualKey = el.getAttribute("data-key");
+            if (el.innerText.trim() === actualKey) {
+                el.innerText = "**************";
+                btn.innerText = "Show";
+            } else {
+                el.innerText = actualKey;
+                btn.innerText = "Hide";
+            }
+        }
+
+        // Delete a key using confirmation modal (dummy implementation)
+        function deleteKey(keyID) {
+            var modalText = document.getElementById("modal-text");
+            modalText.innerHTML = "Are you sure you want to delete the key with ID " + keyID + "?";
+            var confirmModal = new bootstrap.Modal(document.getElementById('confirmation-modal'));
+            var confirmButton = document.getElementById("confirmation-button");
+            confirmButton.onclick = function () {
+                // Dummy deletion action – replace with actual AJAX call if needed.
+                alert("Key " + keyID + " deleted.");
+                // Optionally, remove the key's row from the table here.
+            };
+            confirmModal.show();
+        }
+
+        // Save a new worker oauth key (dummy implementation)
+        function saveWorkerKey() {
+            var platform = document.getElementById("workerPlatformSelect").value;
+            var keyInput = document.getElementById("workerApiKeyInput").value;
+            if (!keyInput) {
+                alert("Please enter an API key");
+                return;
+            }
+            // Dummy validation and saving logic
+            alert("Key saved: " + keyInput + " (" + platform + ")");
+            // Clear the input field after "saving"
+            document.getElementById("workerApiKeyInput").value = "";
+        }
+
+        // Simple filtering for valid keys table
+        document.getElementById("worker-oauth-filter").addEventListener("input", function () {
+            var filterText = this.value.toLowerCase();
+            var rows = document.querySelectorAll("#worker-oauth-valid-body tr");
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(filterText) ? "" : "none";
+            });
+        });
     </script>
 
     <!-- Set Active Section on page load if specified in URL -->
