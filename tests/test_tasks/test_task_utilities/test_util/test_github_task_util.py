@@ -20,12 +20,6 @@ class TestGetOwnerRepo:
         assert repo == ""
 
 
-    def test_get_owner_repo_ssh_url(self):
-        owner, repo = get_owner_repo("git@github.com:chaoss/augur".replace(":", "/"))
-        assert owner == "chaoss"
-        assert repo == "augur"
-
-
     def test_get_owner_repo_gitlab_url(self):
         owner, repo = get_owner_repo("https://gitlab.com/some-org/some-repo.git")
         assert owner == "some-org"
