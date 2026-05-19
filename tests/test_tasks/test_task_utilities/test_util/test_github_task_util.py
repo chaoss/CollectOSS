@@ -16,8 +16,8 @@ class TestGetOwnerRepo:
 
     def test_get_owner_repo_https_url_with_trailing_slash(self):
         owner, repo = get_owner_repo("https://github.com/chaoss/collectoss/")
-        assert owner == "collectoss"
-        assert repo == ""
+        assert owner == "chaoss"
+        assert repo == "collectoss"
 
 
     def test_get_owner_repo_gitlab_url(self):
