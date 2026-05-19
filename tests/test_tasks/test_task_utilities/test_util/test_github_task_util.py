@@ -3,20 +3,20 @@ from collectoss.tasks.github.util.util import get_owner_repo
 
 class TestGetOwnerRepo:
     def test_get_owner_repo_https_url(self):
-        owner, repo = get_owner_repo("https://github.com/chaoss/augur")
+        owner, repo = get_owner_repo("https://github.com/chaoss/collectoss")
         assert owner == "chaoss"
-        assert repo == "augur"
+        assert repo == "collectoss"
 
 
     def test_get_owner_repo_https_url_with_git_suffix(self):
-        owner, repo = get_owner_repo("https://github.com/chaoss/augur.git")
+        owner, repo = get_owner_repo("https://github.com/chaoss/collectoss.git")
         assert owner == "chaoss"
-        assert repo == "augur"
+        assert repo == "collectoss"
 
 
     def test_get_owner_repo_https_url_with_trailing_slash(self):
-        owner, repo = get_owner_repo("https://github.com/chaoss/augur/")
-        assert owner == "augur"
+        owner, repo = get_owner_repo("https://github.com/chaoss/collectoss/")
+        assert owner == "collectoss"
         assert repo == ""
 
 
