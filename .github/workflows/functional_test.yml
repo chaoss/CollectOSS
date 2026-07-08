@@ -17,6 +17,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    continue-on-error: ${{ matrix.experimental == true }}
     strategy:
       fail-fast: false
       matrix:
@@ -32,6 +33,30 @@ jobs:
             publish_coverage: true
           - env: "3.11"
             os: macos-latest
+            publish_coverage: false
+          - env: "3.12"
+            os: ubuntu-latest
+            experimental: true
+            publish_coverage: false
+          - env: "3.12"
+            os: macos-latest
+            experimental: true
+            publish_coverage: false
+          - env: "3.13"
+            os: ubuntu-latest
+            experimental: true
+            publish_coverage: false
+          - env: "3.13"
+            os: macos-latest
+            experimental: true
+            publish_coverage: false
+          - env: "3.14"
+            os: ubuntu-latest
+            experimental: true
+            publish_coverage: false
+          - env: "3.14"
+            os: macos-latest
+            experimental: true
             publish_coverage: false
     steps:
       - uses: actions/checkout@v5
