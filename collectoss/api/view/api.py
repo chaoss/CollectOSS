@@ -196,10 +196,10 @@ def user_remove_repo():
    
     
 
-@app.route('/account/application/deauthorize')
+@app.route('/account/application/deauthorize', methods = ['POST'])
 @login_required
 def user_app_deauthorize():
-    token = request.args.get("token")
+    token = request.form.get("token")
 
     if not token:
         flash("No application provided")

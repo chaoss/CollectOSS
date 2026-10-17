@@ -5711,20 +5711,20 @@ paths:
           schema:
             type: string
           type: string
-        - description: Temporary authorization code
-          in: query
-          required: true
-          name: code
-          schema:
-            type: string
-          type: string
-        - description: Required to be "code"
-          in: query
-          required: true
-          name: grant_type
-          schema:
-            type: string
-          type: string
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [code, grant_type]
+              properties:
+                code:
+                  type: string
+                  description: Temporary authorization code
+                grant_type:
+                  type: string
+                  description: Required to be "code"
       responses:
         "200":
           description: OK
@@ -5791,20 +5791,20 @@ paths:
           schema:
             type: string
           type: string
-        - description: The refresh token generated in the previous authorization request.
-          in: query
-          required: true
-          name: refresh_token
-          schema:
-            type: string
-          type: string
-        - description: Required to be "refresh_token"
-          in: query
-          required: true
-          name: grant_type
-          schema:
-            type: string
-          type: string
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [refresh_token, grant_type]
+              properties:
+                refresh_token:
+                  type: string
+                  description: The refresh token generated in the previous authorization request.
+                grant_type:
+                  type: string
+                  description: Required to be "refresh_token"
       responses:
         "200":
           description: OK

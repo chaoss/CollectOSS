@@ -64,8 +64,9 @@ The Client Application must make the following request in order to facilitate th
 
 .. code:: yaml
 
+    method: POST
     URL: https://collectoss.example.com/api/unstable/user/session/generate
-    arguments:
+    body (application/x-www-form-urlencoded):
         code: [the temporary authorization code]
         grant_type: "code"
     headers:
@@ -98,8 +99,9 @@ The application may also attempt automatic reauthorization using the previously 
 
 .. code:: yaml
 
+    method: POST
     URL: https://collectoss.example.com/api/unstable/user/session/refresh
-    arguments:
+    body (application/x-www-form-urlencoded):
         refresh_token: [the previously provided refresh token]
         grant_type: "refresh_token"
     headers:
