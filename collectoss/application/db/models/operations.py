@@ -575,10 +575,14 @@ class User(Base):
     def invalidate_session(self, token):
 
         with DatabaseSession(logger) as session:
-            row_count = session.query(UserSessionToken).filter(UserSessionToken.user_id == self.user_id, UserSessionToken.token == token).delete()
-            session.commit()
+            user_session = session.query(UserSessionToken).filter(UserSessionToken.user_id == self.user_id, UserSessionToken.token == token).first()
 
-        return row_count == 1
+            if not user_session:
+                return False
+
+            user_session.delete_refresh_tokens(session)
+
+        return True
 
     def delete_app(self, app_id):
 
