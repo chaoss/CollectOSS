@@ -124,6 +124,10 @@ def api_key_required(fun):
     # TODO Optionally rate-limit non authenticated users instead of rejecting requests
     @wraps(fun)
     def wrapper(*args, **kwargs):
+
+        if request.args.get("client_secret"):
+            return jsonify({"status": "Credentials must be sent in the request body, not the URL query string"}), 400
+        
         client_token = get_client_token()
 
         # If valid:

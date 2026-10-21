@@ -76,6 +76,9 @@ def user_authorize():
 @api_key_required
 def generate_session(application):
 
+    if request.args.get("grant_type") or request.args.get("code"):
+        return jsonify({"status": "Credentials must be sent in the request body, not the URL query string"}), 400
+
     code = request.form.get("code")
     if not code:
         return jsonify({"status": "Missing argument: code"}), 400
@@ -119,6 +122,10 @@ def generate_session(application):
 @ssl_required
 @api_key_required
 def refresh_session(application):
+
+    if request.args.get("refresh_token") or request.args.get("grant_type"):
+        return jsonify({"status": "Credentials must be sent in the request body, not the URL query string"}), 400
+    
     refresh_token_str = request.form.get("refresh_token")
 
     if not refresh_token_str:
