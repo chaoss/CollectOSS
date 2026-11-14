@@ -115,7 +115,7 @@ def with_database(f):
             return ctx.invoke(f, *args, **kwargs)
         finally:
             dispose_database_engine()
-    return new_func
+    return update_wrapper(new_func, f)
 
 
 # def pass_application(f):
