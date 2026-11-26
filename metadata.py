@@ -6,7 +6,7 @@ __url__ = "https://github.com/chaoss/collectoss"
 __short_description__ = "Python 3 package for free/libre and open-source software community metrics, models & data collection"
 
 __version__ = "1.1.0"
-__release__ = "v1.1.0-RC1"
+__release__ = "v1.1.0-RC2"
 __author__ = "CollectOSS Community"
 
 __license__ = "MIT"
