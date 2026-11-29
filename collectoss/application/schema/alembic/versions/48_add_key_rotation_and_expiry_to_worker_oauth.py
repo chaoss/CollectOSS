@@ -1,7 +1,7 @@
 """Add last_rotated and expiry_date columns to worker_oauth table
 
-Revision ID: 47
-Revises: 46
+Revision ID: 48
+Revises: 47
 Create Date: 2026-11-22 15:30:00.000000
 
 """
@@ -10,8 +10,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '47'
-down_revision = '46'
+revision = '48'
+down_revision = '47'
 branch_labels = None
 depends_on = None
 
