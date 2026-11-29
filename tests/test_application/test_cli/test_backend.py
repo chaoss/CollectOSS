@@ -158,6 +158,7 @@ class TestDisableCollection:
              patch.object(backend_module, "start_celery_worker_processes", return_value=[]) as mock_workers, \
              patch.object(backend_module.subprocess, "Popen", return_value=fake_server) as mock_popen, \
              patch.object(backend_module.signal, "signal"), \
+             patch.object(backend_module, "raise_open_file_limit"), \
              patch.object(backend_module.requests, "get", return_value=types.SimpleNamespace(ok=True, json=lambda: {"route": "/api"})):
             result = runner.invoke(
                 backend_module.cli,
@@ -246,6 +247,7 @@ class TestDisableCollection:
              patch.object(backend_module, "GithubApiKeyHandler", return_value=MagicMock(keys=[])), \
              patch.object(backend_module, "GitlabApiKeyHandler", return_value=MagicMock(keys=[])), \
              patch.object(backend_module.time, "sleep"), \
+             patch.object(backend_module, "raise_open_file_limit"), \
              patch.object(backend_module.requests, "get", return_value=types.SimpleNamespace(ok=True, json=lambda: {"route": "/api"})):
             mock_keypub.return_value.wait.return_value = True
             result = runner.invoke(
