@@ -145,9 +145,6 @@ class TestDisableCollection:
         config_values = {
             "host": "127.0.0.1",
             "port": "5000",
-            "core_worker_count": 1,
-            "secondary_worker_count": 1,
-            "facade_worker_count": 1,
             "logs_directory": str(tmp_path),
             "log_level": "INFO",
         }
@@ -168,10 +165,11 @@ class TestDisableCollection:
         assert result.exit_code == 0, result.output
         mock_cleanup.assert_not_called()
         mock_keypub.assert_not_called()
-        mock_workers.assert_called_once_with((1, 1, 1), True)
+        mock_workers.assert_called_once_with((0, 0, 0), disable_collection=True)
         # Only Gunicorn should be started via Popen here (no celery beat process).
         assert mock_popen.call_count == 1
         assert "gunicorn" in mock_popen.call_args[0][0][0]
+        assert not pidfile.exists()
 
     def test_stop_skips_cleanup_when_only_frontend_worker_or_disable_collection_is_running(self, backend_module):
         """Stopping when --disable-collection was used should not purge Celery/Redis."""
@@ -216,9 +214,33 @@ class TestDisableCollection:
         mock_broadcast.assert_called_once()
         mock_cleanup.assert_called_once_with(backend_module.logger, engine)
 
-    def test_start_with_collection_enabled_runs_cleanup_beat_and_keypublisher(self, backend_module, tmp_path):
+    def test_stop_runs_cleanup_when_collection_worker_follows_disabled_process(self, backend_module):
+        """An unrelated process with COLLECTOSS_DISABLE_COLLECTION=1 must not mask active collection workers."""
+        disabled_proc = _make_process(
+            ["celery", "-A", "collectoss.tasks.init.celery_app.celery_app", "worker", "-Q", "frontend"],
+            environ={"COLLECTOSS_DISABLE_COLLECTION": "1"},
+            pid=111,
+        )
+        core_proc = _make_process(
+            ["celery", "-A", "collectoss.tasks.init.celery_app.celery_app", "worker", "-n", "core:1@h"],
+            pid=222,
+        )
+        engine = MagicMock()
+
+        with patch.object(backend_module, "get_backend_processes", return_value=[disabled_proc, core_proc]), \
+             patch.object(backend_module, "_broadcast_signal_to_processes"), \
+             patch.object(backend_module, "cleanup_collection_status_and_rabbit") as mock_cleanup:
+            backend_module.stop_processes(signal.SIGTERM, backend_module.logger, engine)
+
+        mock_cleanup.assert_called_once_with(backend_module.logger, engine)
+
+    def test_start_with_collection_enabled_runs_cleanup_beat_and_keypublisher(self, backend_module, tmp_path, monkeypatch):
         """Starting without --disable-collection should run startup cleanup, beat, and KeyPublisher."""
         pidfile = tmp_path / "collectoss_enabled.pid"
+        schedule_db = tmp_path / "celerybeat-schedule.db"
+        schedule_db.write_text("stale", encoding="utf-8")
+        monkeypatch.setenv("CELERYBEAT_SCHEDULE_DB", str(schedule_db))
+
         runner = CliRunner()
 
         fake_server = MagicMock()
@@ -238,7 +260,7 @@ class TestDisableCollection:
         with patch.object(backend_module, "get_value", side_effect=lambda _s, k: config_values[k]), \
              patch.object(backend_module, "cleanup_collection_status_and_rabbit") as mock_cleanup, \
              patch.object(backend_module, "KeyPublisher") as mock_keypub, \
-             patch.object(backend_module, "start_celery_worker_processes", return_value=[]), \
+             patch.object(backend_module, "start_celery_worker_processes", return_value=[]) as mock_workers, \
              patch.object(backend_module.subprocess, "Popen", return_value=fake_server) as mock_popen, \
              patch.object(backend_module.signal, "signal"), \
              patch.object(backend_module, "DatabaseSession"), \
@@ -256,10 +278,64 @@ class TestDisableCollection:
             )
 
         assert result.exit_code == 0, result.output
+        assert not schedule_db.exists()
         mock_cleanup.assert_called_once()
+        mock_workers.assert_called_once_with((1, 1, 1), disable_collection=False)
         mock_keypub.assert_called_once()
         commands = [" ".join(call.args[0]) for call in mock_popen.call_args_list]
         assert any("beat" in cmd for cmd in commands)
+        fake_server.wait.assert_called_once()
+        assert not pidfile.exists()
+
+    def test_start_aborts_cleanly_when_key_orchestrator_times_out(self, backend_module, tmp_path):
+        """If KeyPublisher orchestrator never becomes ready, start should remove pidfile and return early."""
+        pidfile = tmp_path / "collectoss_timeout.pid"
+        runner = CliRunner()
+
+        fake_server = MagicMock()
+        fake_server.poll.return_value = None
+
+        config_values = {
+            "host": "127.0.0.1",
+            "port": "5000",
+            "core_worker_count": 1,
+            "secondary_worker_count": 1,
+            "facade_worker_count": 1,
+            "logs_directory": str(tmp_path),
+            "log_level": "INFO",
+        }
+
+        with patch.object(backend_module, "get_value", side_effect=lambda _s, k: config_values[k]), \
+             patch.object(backend_module, "cleanup_collection_status_and_rabbit"), \
+             patch.object(backend_module, "KeyPublisher") as mock_keypub, \
+             patch.object(backend_module, "start_celery_worker_processes", return_value=[]), \
+             patch.object(backend_module.subprocess, "Popen", return_value=fake_server), \
+             patch.object(backend_module.signal, "signal"), \
+             patch.object(backend_module, "raise_open_file_limit"), \
+             patch.object(backend_module.requests, "get", return_value=types.SimpleNamespace(ok=True, json=lambda: {"route": "/api"})):
+            mock_keypub.return_value.wait.return_value = False
+            result = runner.invoke(
+                backend_module.cli,
+                ["start", "--pidfile", str(pidfile)],
+            )
+
+        assert result.exit_code == 0, result.output
+        fake_server.wait.assert_not_called()
+        assert not pidfile.exists()
+
+    def test_start_celery_worker_processes_respects_disable_collection(self, backend_module):
+        """start_celery_worker_processes should spawn only the frontend worker when disable_collection is True."""
+        with patch.object(backend_module.subprocess, "Popen", side_effect=lambda *a, **kw: MagicMock()) as mock_popen, \
+             patch.object(backend_module.time, "sleep"):
+            disabled_procs = backend_module.start_celery_worker_processes((2, 2, 2), disable_collection=True)
+            assert len(disabled_procs) == 1
+            assert mock_popen.call_count == 1
+            assert "-Q frontend" in " ".join(mock_popen.call_args[0][0])
+
+            mock_popen.reset_mock()
+            enabled_procs = backend_module.start_celery_worker_processes((2, 2, 2), disable_collection=False)
+            assert len(enabled_procs) == 5
+            assert mock_popen.call_count == 5
 
     def test_service_manager_shutdown_skips_cleanup_when_collection_disabled(self, backend_module, tmp_path):
         """SystemServiceManager should skip KeyPublisher shutdown and queue cleanup when disable_collection is True."""
