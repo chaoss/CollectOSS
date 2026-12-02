@@ -65,3 +65,6 @@ docs: uv
 
 docs-view: docs
 	@ bash -c 'open docs/build/html/index.html'
+
+docs-check: docs
+	uvx sphinx-lint --enable leaked-markup docs/build/html
