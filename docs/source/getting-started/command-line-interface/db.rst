@@ -84,14 +84,14 @@ successful output looks like\:
 
 .. code-block::
 
-  CLI: [db.add_repos] [INFO] Inserting repo with Git URL `https://github.com/chaoss/collectoss.git` into repo group 10
-  CLI: [db.add_repos] [INFO] Inserting repo with Git URL `https://github.com/chaoss/grimoirelab.git` into repo group 10
-  CLI: [db.add_repos] [INFO] Inserting repo with Git URL `https://github.com/chaoss/wg-evolution.git` into repo group 20
-  CLI: [db.add_repos] [INFO] Inserting repo with Git URL `https://github.com/chaoss/wg-risk.git` into repo group 20
-  CLI: [db.add_repos] [INFO] Inserting repo with Git URL `https://github.com/chaoss/wg-common.git` into repo group 20
-  CLI: [db.add_repos] [INFO] Inserting repo with Git URL `https://github.com/chaoss/wg-value.git` into repo group 20
-  CLI: [db.add_repos] [INFO] Inserting repo with Git URL `https://github.com/chaoss/wg-diversity-inclusion.git` into repo group 20
-  CLI: [db.add_repos] [INFO] Inserting repo with Git URL `https://github.com/chaoss/wg-app-ecosystem.git` into repo group 20
+  CLI: [db.add_repos] [INFO] Inserting repo with Git URL 'https://github.com/chaoss/collectoss.git' into repo group 10
+  CLI: [db.add_repos] [INFO] Inserting repo with Git URL 'https://github.com/chaoss/grimoirelab.git' into repo group 10
+  CLI: [db.add_repos] [INFO] Inserting repo with Git URL 'https://github.com/chaoss/wg-evolution.git' into repo group 20
+  CLI: [db.add_repos] [INFO] Inserting repo with Git URL 'https://github.com/chaoss/wg-risk.git' into repo group 20
+  CLI: [db.add_repos] [INFO] Inserting repo with Git URL 'https://github.com/chaoss/wg-common.git' into repo group 20
+  CLI: [db.add_repos] [INFO] Inserting repo with Git URL 'https://github.com/chaoss/wg-value.git' into repo group 20
+  CLI: [db.add_repos] [INFO] Inserting repo with Git URL 'https://github.com/chaoss/wg-diversity-inclusion.git' into repo group 20
+  CLI: [db.add_repos] [INFO] Inserting repo with Git URL 'https://github.com/chaoss/wg-app-ecosystem.git' into repo group 20
 
 
 ``generate-api-key``

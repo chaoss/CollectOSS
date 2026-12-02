@@ -44,7 +44,7 @@ def set_up_repo_groups(database_connection):
     with open("tests/test_workers/test_facade/test_facade_contributor_interface/test_repos.csv") as upload_repos_file:
         data = csv.reader(upload_repos_file, delimiter=',')
         for row in data:
-            print(f"Inserting repo with Git URL `{row[1]}` into repo group {row[0]}")
+            print(f"Inserting repo with Git URL '{row[1]}' into repo group {row[0]}")
             if int(row[0]) in repo_group_IDs:
                 try:
                     result = database_connection.execute(insertSQL, repo_group_id=int(row[0]), repo_git=row[1])
