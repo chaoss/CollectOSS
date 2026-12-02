@@ -64,7 +64,7 @@ docs: uv
 	uv run --only-group docs make -C docs html
 
 docs-view: docs
-	@ bash -c 'open docs/build/html/index.html'
+	python3 -m http.server -ddocs/build/html/
 
 docs-check: docs
 	uvx sphinx-lint --enable leaked-markup docs/build/html
