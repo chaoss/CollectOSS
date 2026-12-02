@@ -10,7 +10,8 @@ uv run pytest tests/test_github_resilience
 
 ## Testing a fix for a "collector crashes on repo X" bug
 
-1. Pick a scenario in `SCENARIOS` (`conftest.py`), or add one. Copy the status
+1. Pick a scenario in `SCENARIOS` (repository root `conftest.py`), or add one.
+   Copy the status
    codes from the real GitHub API (`curl -i` the failing URL from the bug
    report) and note the repository and date beside it. Do not guess them.
 2. Call the collector's helper function against the scenario and assert what it

@@ -7,8 +7,11 @@ import os
 import pytest
 import uuid
 
+import httpx
 import sqlalchemy as s
 from sqlalchemy.pool import NullPool
+from tenacity import wait_none
+from unittest.mock import Mock
 
 from collectoss.application.db.session import DatabaseSession
 
@@ -220,4 +223,54 @@ def collectoss_db_session(isolated_collectoss_engine):
         yield session
     finally:
         session.close()
+
+
+# ---------------------------------------------------------------------------
+# Fake GitHub API
+#
+# The fake itself (FakeGitHub, SCENARIOS) lives in tests/fake_github.py; this
+# fixture wires it into every test suite. Moved from
+# tests/test_github_resilience/conftest.py so all suites can use it.
+# ---------------------------------------------------------------------------
+
+from collectoss.tasks.github.util import github_data_access as gda_module
+from tests.fake_github import SCENARIOS, FakeGitHub
+
+
+@pytest.fixture
+def fake_github(monkeypatch):
+    """Route all GitHub HTTP calls to a FakeGitHub scenario.
+
+    Available to any test suite; see tests/test_github_resilience/README.md
+    for how to add a scenario.
+
+        def test_something(fake_github):
+            gh = fake_github("issues_and_prs_disabled")
+            ...call a collector function and assert on the result...
+    """
+    real_client = httpx.Client
+    started = []
+
+    def start(scenario):
+        gh = FakeGitHub(SCENARIOS[scenario])
+        started.append(gh)
+        monkeypatch.setattr(
+            gda_module.httpx, "Client",
+            lambda *a, **kw: real_client(transport=httpx.MockTransport(gh.handle)),
+        )
+        key_client = Mock(request=Mock(return_value="fake-token"))
+        monkeypatch.setattr(gda_module, "KeyClient", Mock(return_value=key_client))
+        # Keep the real retry logic but skip the 5s waits.
+        retrying = gda_module.GithubDataAccess._GithubDataAccess__make_request_with_retries.retry
+        monkeypatch.setattr(retrying, "wait", wait_none())
+        return gh
+
+    yield start
+
+    # Fail even if the code under test caught the error.
+    for gh in started:
+        assert not gh.unmatched, (
+            f"No rule for: {sorted(set(gh.unmatched))}. "
+            "Add one to the scenario or use gh.respond()."
+        )
 
