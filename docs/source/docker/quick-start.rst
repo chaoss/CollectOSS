@@ -53,7 +53,7 @@ And collectoss should be up and running!
 
   2. Install Docker and docker-compose. If you're not familiar with Docker, their `starting guide <https://www.docker.com/resources/what-container>`_ is a great resource.
 
-  3. Create a file to store all relevant enviroment variables for running docker. Below is an example file. This file should be named ``.env```
+  3. Create a file to store all relevant enviroment variables for running docker. Below is an example file. This file should be named ``.env``
 
   .. code-block::
 
