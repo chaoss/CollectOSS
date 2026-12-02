@@ -100,6 +100,10 @@ def fast_retrieve_all_pr_and_issue_messages(repo_git: str, logger, key_auth, tas
     try:
         message_count = github_data_access.get_resource_count(url)
     except UrlNotFoundException:
+        # Raises again when the repository itself is missing/inaccessible.
+        # Only treat this as "no messages" when the repo exists but the
+        # comments endpoint is unavailable (e.g. Issues disabled).
+        github_data_access.check_issues_enabled(owner, repo)
         logger.info(
             f"{task_name}: Issue/PR comments endpoint unavailable for "
             f"{owner}/{repo}. Skipping message collection."
