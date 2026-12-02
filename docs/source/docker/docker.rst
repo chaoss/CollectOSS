@@ -28,7 +28,7 @@ To start a container, use the command below. ``<container_name>`` can be whateve
 
 .. code-block:: bash
 
-    $ docker run -p <host_port>:<docker_port> --name <container_name> --env-file <file_with_enviroment_variables> --add-host host.docker.internal:host-gateway -t <tag_name>
+    $ docker run -p <host_port>:<docker_port> --name <container_name> --env-file <file_with_environment_variables> --add-host host.docker.internal:host-gateway -t <tag_name>
 
 .. note::
 
