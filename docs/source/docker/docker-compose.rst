@@ -30,6 +30,7 @@ This section of the documentation details how to use CollectOSS's Docker Compose
     Don't specify COLLECTOSS_DB if you want the docker database to be used.
 
     Example .env:
+
     .. code::
 
         COLLECTOSS_GITHUB_API_KEY=xxxxxxxxxxxxxxxxxxxxxxx
