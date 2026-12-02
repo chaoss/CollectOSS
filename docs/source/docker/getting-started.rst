@@ -1,8 +1,8 @@
 Getting Started
 ================
 
-For the Docker Savvy Who Want to Understand How the Sausage is Made:
---------------------------------------------------------------------
+For the Docker Savvy Who Want to Understand How the Sausage is Made
+-------------------------------------------------------------------
 
 CollectOSS provides several Docker images designed to get you started with our software as quickly as possible. They are:
 
