@@ -1,6 +1,7 @@
 import logging
 
 from typing import Dict, List, Tuple, Optional
+from typing_extensions import deprecated
 
 from collectoss.application.db.data_parse import *
 from collectoss.application.db.session import DatabaseSession
@@ -79,7 +80,8 @@ def extract_data_from_pr_list(pull_requests: List[dict],
                                 repo_id: int, 
                                 tool_source: str, 
                                 tool_version: str, 
-                                data_source: str) -> Tuple[List[dict], 
+                                data_source: str,
+                                instance_id: int) -> Tuple[List[dict], 
                                                             Dict[str, Dict[str, List[dict]]], 
                                                             List[int], 
                                                             List[dict]
@@ -92,6 +94,10 @@ def extract_data_from_pr_list(pull_requests: List[dict],
     Args:
         pull_requests: list of pr dicts
         repo_id: an integer representing the repo a repo in the repos table
+        tool_source: The part of collectoss that processed the data
+        tool_version: The version of the collectoss task that processed the data
+        data_source: The source of the data
+        instance_id: the id of the ForgeInstance to inject into each extracted record
 
     Returns:
         A tuple containing
@@ -111,6 +117,8 @@ def extract_data_from_pr_list(pull_requests: List[dict],
     for pr in pull_requests:
 
         pr_data, labels, assignees, reviewers, metadata, contributor_data = extract_data_from_pr(pr, repo_id, tool_source, tool_version, data_source)
+
+        pr_data["instance_id"] = instance_id
 
         contributors += contributor_data
 
@@ -146,7 +154,7 @@ def insert_pr_contributors(contributors: List[dict], logger, task_name: str) -> 
     logger.info(f"{task_name}: Inserting {len(contributors)} contributors")
     batch_insert_contributors(logger, contributors)
 
-
+@deprecated("This function appears to only be used in unit tests. Use bulk_insert_dicts instead")
 def insert_prs(pr_dicts: List[dict], logger, task_name: str) -> Optional[List[dict]]:
     """Insert pull requests
     
@@ -161,7 +169,7 @@ def insert_prs(pr_dicts: List[dict], logger, task_name: str) -> Optional[List[di
     """
 
     logger.info(f"{task_name}: Inserting prs of length: {len(pr_dicts)}")
-    pr_natural_keys = ["pr_url"]
+    pr_natural_keys = ["instance_id", "pr_src_id"]
     pr_return_columns = ["pull_request_id", "pr_url"]
     pr_return_data = bulk_insert_dicts(logger, pr_dicts, PullRequest, pr_natural_keys, return_columns=pr_return_columns)
 

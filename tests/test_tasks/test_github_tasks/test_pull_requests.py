@@ -326,10 +326,13 @@ def test_insert_prs(github_api_key_headers, test_db_session, repo):
                         contributors_inserted.append(pr["user"]["login"])
                 
                 pr["cntrb_id"] = contributor["cntrb_id"]
-                
-                prs_insert.append(
-                        extract_needed_pr_data(pr, repo_id, tool_source, tool_version)
-                )
+
+                instance_id = 1 # github.com
+
+                pr_extracted = extract_needed_pr_data(pr, repo_id, tool_source, tool_version)
+                pr_extracted['instance_id'] = instance_id
+
+                prs_insert.append(pr_extracted)
                
 
             return_data = insert_prs(prs_insert, logger, "Insert contrbibutors test")
