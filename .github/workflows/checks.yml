@@ -14,6 +14,11 @@ jobs:
       - name: Ensure docs build cleanly
         # Setting `O` to pass extra options to the sphinx-build command.
         run: O="-a -E -n -W --keep-going" make docs
+      - name: Check built docs for leaked reST markup
+        # Catches directives that render as literal text (e.g. a missing
+        # blank line before `.. code-block::`), which sphinx-build -W cannot
+        # detect because the malformed reST parses without warnings.
+        run: make docs-check
 
   run-pylint:
     name: runner / pylint

@@ -56,14 +56,10 @@ Specifically, you may find this error in your collectoss logs:
 
 **COMMAND**:
 
-::
-
-   hugeadm --thp-never` &&
-   echo never > /sys/kernel/mm/transparent_hugepage/enabled
-
 .. code:: shell
 
-   sudo vi /etc/rc.local
+   hugeadm --thp-never &&
+   echo never > /sys/kernel/mm/transparent_hugepage/enabled
 
 **paste** into ``/etc/rc.local``
 

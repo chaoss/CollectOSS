@@ -38,6 +38,7 @@ You will need to provide the URL to this test database when you run the tests so
 
 
 The full set of commands needed to run the database-backed tests locally are: 
+
 .. code-block:: bash
 
     docker compose -f tests/docker-compose.yml up --wait -d
