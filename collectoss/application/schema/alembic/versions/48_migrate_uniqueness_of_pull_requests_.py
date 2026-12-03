@@ -24,7 +24,7 @@ def upgrade():
     
     # 2. Backfill in batches outside the main transaction block to avoid long locks
     conn = op.get_bind()
-    batch_size = 50_000
+    batch_size = 20_000
     complete_batches = 0
     total_rows = -1
 
