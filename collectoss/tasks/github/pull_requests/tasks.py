@@ -26,6 +26,7 @@ platform_id = 1
 def collect_pull_requests(repo_git: str, full_collection: bool) -> int:
 
     logger = logging.getLogger(collect_pull_requests.__name__)
+    instance_id = 1 # github.com
 
     with GithubTaskManifest(logger) as manifest:
 
@@ -51,12 +52,12 @@ def collect_pull_requests(repo_git: str, full_collection: bool) -> int:
             all_data.append(pr)
 
             if len(all_data) >= pr_batch_size:
-                process_pull_requests(all_data, f"{owner}/{repo}: Github Pr task", repo_id, logger, db_session)
+                process_pull_requests(all_data, f"{owner}/{repo}: Github Pr task", repo_id, logger, db_session, instance_id)
                 total_count += len(all_data)
                 all_data.clear()
 
         if all_data:
-            process_pull_requests(all_data, f"{owner}/{repo}: Github Pr task", repo_id, logger, db_session)
+            process_pull_requests(all_data, f"{owner}/{repo}: Github Pr task", repo_id, logger, db_session, instance_id)
             total_count += len(all_data)
 
         if total_count > 0:
@@ -98,7 +99,7 @@ def retrieve_all_pr_data(repo_git: str, logger, key_auth, since): #-> Generator[
         if since and datetime.fromisoformat(pr["updated_at"].replace("Z", "+00:00")).replace(tzinfo=timezone.utc) < since:
             return 
 
-def process_pull_requests(pull_requests, task_name, repo_id, logger, db_session):
+def process_pull_requests(pull_requests, task_name, repo_id, logger, db_session, instance_id):
     """
     Parse and insert all retrieved PR data.
 
@@ -108,12 +109,13 @@ def process_pull_requests(pull_requests, task_name, repo_id, logger, db_session)
         repo_id: collectoss id for the repository
         logger: logging object
         db_session: sqlalchemy db object
+        instance_id: the id of the ForgeInstance that is currently being collected.
     """
     tool_source = "Pr Task"
     tool_version = "2.0"
     data_source = "Github API"
 
-    pr_dicts, pr_mapping_data, pr_numbers, contributors = extract_data_from_pr_list(pull_requests, repo_id, tool_source, tool_version, data_source)
+    pr_dicts, pr_mapping_data, pr_numbers, contributors = extract_data_from_pr_list(pull_requests, repo_id, tool_source, tool_version, data_source, instance_id)
 
     # remove duplicate contributors before inserting
     contributors = remove_duplicate_dicts(contributors)
