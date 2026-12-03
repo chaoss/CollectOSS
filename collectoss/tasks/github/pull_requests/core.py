@@ -1,6 +1,7 @@
 import logging
 
 from typing import Dict, List, Tuple, Optional
+from typing_extensions import deprecated
 
 from collectoss.application.db.data_parse import *
 from collectoss.application.db.session import DatabaseSession
@@ -153,7 +154,7 @@ def insert_pr_contributors(contributors: List[dict], logger, task_name: str) -> 
     logger.info(f"{task_name}: Inserting {len(contributors)} contributors")
     batch_insert_contributors(logger, contributors)
 
-
+@deprecated("This function appears to only be used in unit tests. Use bulk_insert_dicts instead")
 def insert_prs(pr_dicts: List[dict], logger, task_name: str) -> Optional[List[dict]]:
     """Insert pull requests
     
