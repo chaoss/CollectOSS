@@ -577,7 +577,7 @@ class RepoGroup(Base):
 
     @staticmethod
     def is_valid_repo_group_id(session, repo_group_id: int) -> bool:
-        """Deterime is repo_group_id exists.
+        """Determine if repo_group_id exists.
 
         Args:
             repo_group_id: id from the repo groups table
