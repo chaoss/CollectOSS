@@ -79,7 +79,8 @@ def extract_data_from_pr_list(pull_requests: List[dict],
                                 repo_id: int, 
                                 tool_source: str, 
                                 tool_version: str, 
-                                data_source: str) -> Tuple[List[dict], 
+                                data_source: str,
+                                instance_id: int) -> Tuple[List[dict], 
                                                             Dict[str, Dict[str, List[dict]]], 
                                                             List[int], 
                                                             List[dict]
@@ -92,6 +93,7 @@ def extract_data_from_pr_list(pull_requests: List[dict],
     Args:
         pull_requests: list of pr dicts
         repo_id: an integer representing the repo a repo in the repos table
+        instance_id: the id of the ForgeInstance to inject into each extracted record
 
     Returns:
         A tuple containing
@@ -111,6 +113,8 @@ def extract_data_from_pr_list(pull_requests: List[dict],
     for pr in pull_requests:
 
         pr_data, labels, assignees, reviewers, metadata, contributor_data = extract_data_from_pr(pr, repo_id, tool_source, tool_version, data_source)
+
+        pr_data["instance_id"] = instance_id
 
         contributors += contributor_data
 
