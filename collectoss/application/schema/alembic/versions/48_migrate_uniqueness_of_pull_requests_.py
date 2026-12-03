@@ -86,8 +86,35 @@ def upgrade():
                 schema='data')
     except Exception:
         logger.exception("Backfill failed; rolling back and dropping instance_id column to prepare for a retry")
-        # Explicitly clean up the committed column
+        # Diagnose the most likely failure cause before cleanup: rows whose pr_url matched
+        # no known forge were assigned an instance_id with no forge_instance row, which
+        # fails the foreign key. Lazy by design -- this only runs on the failure path,
+        # so the happy path pays no extra table scans.
         with op.get_context().autocommit_block():
+            try:
+                orphans = conn.execute(sa.text("""
+                    SELECT instance_id, COUNT(*) AS row_count
+                    FROM data.pull_requests
+                    WHERE instance_id NOT IN (SELECT id FROM operations.forge_instance)
+                    GROUP BY instance_id
+                """)).fetchall()
+                if orphans:
+                    logger.error(
+                        "Found pull_requests rows whose pr_url did not match a known forge "
+                        "(their instance_id has no forge_instance row):"
+                    )
+                    for instance_id, row_count in orphans:
+                        logger.error(f"  instance_id={instance_id}: {row_count} rows")
+                    samples = conn.execute(sa.text("""
+                        SELECT pr_url FROM data.pull_requests
+                        WHERE instance_id NOT IN (SELECT id FROM operations.forge_instance)
+                        LIMIT 10
+                    """)).fetchall()
+                    for (pr_url,) in samples:
+                        logger.error(f"  example pr_url: {pr_url}")
+            except Exception:
+                logger.exception("Diagnostic query for orphaned instance_id values failed")
+            # Explicitly clean up the committed column
             op.drop_column("pull_requests", "instance_id", schema='data')
         # Re-raise so Alembic does NOT update alembic_version
         raise
