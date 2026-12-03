@@ -81,8 +81,8 @@ def upgrade():
         
         op.alter_column('pull_requests', 'instance_id',
                 existing_type=sa.Integer(),
-                existing_nullable=False,
-                nullable=True,
+                existing_nullable=True,
+                nullable=False,
                 schema='data')
     except Exception:
         logger.exception("Backfill failed; rolling back and dropping instance_id column to prepare for a retry")
