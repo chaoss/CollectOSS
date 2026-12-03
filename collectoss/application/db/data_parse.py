@@ -86,8 +86,8 @@ def extract_needed_pr_assignee_data(assignees: List[dict], repo_id: int, tool_so
     Arguments:
         assignees: List of dictionaries of asignee data
         repo_id: collectoss id for the repository
-        tool_source: The part of collectossctoss that processed the data
-        tool_version: The version of the collectossctoss task that processed the data
+        tool_source: The part of collectoss that processed the data
+        tool_version: The version of the collectoss task that processed the data
         data_source: The source of the data 
 
     
@@ -122,8 +122,8 @@ def extract_needed_merge_request_assignee_data(assignees: List[dict], repo_id: i
     Arguments:
         assignees: List of dictionaries of asignee data
         repo_id: collectoss id for the repository
-        tool_source: The part of collectossctoss that processed the data
-        tool_version: The version of the collectossctoss task that processed the data
+        tool_source: The part of collectoss that processed the data
+        tool_version: The version of the collectoss task that processed the data
         data_source: The source of the data 
 
     
@@ -159,8 +159,8 @@ def extract_needed_pr_reviewer_data(reviewers: List[dict], repo_id: int, tool_so
     Arguments:
         reviewers: List of dictionaries of reviewer data
         repo_id: collectoss id for the repository
-        tool_source: The part of collectossctossctoss that processed the data
-        tool_version: The version of the collectossctossctoss task that processed the data
+        tool_source: The part of collectossctoss that processed the data
+        tool_version: The version of the collectossctoss task that processed the data
         data_source: The source of the data 
 
     
