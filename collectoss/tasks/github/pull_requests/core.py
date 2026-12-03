@@ -93,6 +93,9 @@ def extract_data_from_pr_list(pull_requests: List[dict],
     Args:
         pull_requests: list of pr dicts
         repo_id: an integer representing the repo a repo in the repos table
+        tool_source: The part of collectoss that processed the data
+        tool_version: The version of the collectoss task that processed the data
+        data_source: The source of the data
         instance_id: the id of the ForgeInstance to inject into each extracted record
 
     Returns:
