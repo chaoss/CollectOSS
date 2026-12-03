@@ -168,7 +168,7 @@ def insert_prs(pr_dicts: List[dict], logger, task_name: str) -> Optional[List[di
     """
 
     logger.info(f"{task_name}: Inserting prs of length: {len(pr_dicts)}")
-    pr_natural_keys = ["pr_url"]
+    pr_natural_keys = ["instance_id", "pr_src_id"]
     pr_return_columns = ["pull_request_id", "pr_url"]
     pr_return_data = bulk_insert_dicts(logger, pr_dicts, PullRequest, pr_natural_keys, return_columns=pr_return_columns)
 
