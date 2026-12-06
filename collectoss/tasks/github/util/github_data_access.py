@@ -123,7 +123,7 @@ class GithubDataAccess:
     
     def get_resource_page_count(self, url):
 
-        response = self.make_request_with_retries(url, method="HEAD")
+        response = self.make_request_with_retries(url)
 
         if 'last' not in response.links.keys():
             self.logger.warning(f"Github response without links. Headers: {response.headers}.")
