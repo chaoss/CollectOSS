@@ -83,11 +83,6 @@
                                         {% endfor %}
                                     </div>
                                     {% endfor %}
-                                    {# <div class="row">
-                                        <div class="d-flex justify-content-end">
-                                            <button type="submit" id="submit" name="submit" class="btn btn-primary">Restart</button>
-                                        </div>
-                                    </div> #}
                                 </form>
                             </div>
                         </div>
@@ -211,39 +206,6 @@
         }
     </script>
     <script type="text/javascript">
-    {# document.getElementById("settings-form").addEventListener("submit", (event) => {
-        event.preventDefault();
-
-        var data = {};
-
-        for(var value of event.target.elements) { 
-            if(value.value != "") {
-                var section = value.getAttribute("section");
-                var setting = value.getAttribute("setting");
-                
-                if(!(section in data)) {
-                    data[section] = {};
-                }
-                data[section][setting] = value.value;
-            }
-        }
-
-        fetch("{{ url_for('update_config') }}", {
-            method: "POST",
-            headers: {'Content-Type': 'application/json'}, 
-            body: JSON.stringify(data)
-        })
-        .then(response => response.json())
-        .then(data => {
-            if(data.status == "success") {
-                window.location.replace("{{ url_for('dashboard_view') }}");
-            }
-        })
-        .catch(reason => {
-            alert("An error occurred: " + reason);
-        });
-    }); #}
-
     function submitEntry(input, icon) {
         input.toggleAttribute("disabled");
         var section = input.getAttribute("section");
