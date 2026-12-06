@@ -26,6 +26,9 @@ services:
 
   redis:
     image: "redis:alpine"
+    volumes:
+      - ./docker/config/redis/redis.conf:/etc/redis/redis.conf:ro,Z
+    command: ["redis-server", "/etc/redis/redis.conf"]
 
   keyman:
     image: collectoss-keyman
