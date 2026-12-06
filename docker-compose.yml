@@ -47,6 +47,7 @@ services:
       - RABBITMQ_DEFAULT_VHOST=${COLLECTOSS_RABBITMQ_VHOST:-collectoss_vhost}
     volumes:
       - ./docker/rabbitmq/advanced.config:/etc/rabbitmq/advanced.config:ro,Z
+      - ./docker/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro,Z
 
   core:
     image: collectoss:latest
