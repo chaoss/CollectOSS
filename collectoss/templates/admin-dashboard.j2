@@ -206,73 +206,73 @@
         }
     </script>
     <script type="text/javascript">
-    function submitEntry(input, icon) {
-        input.toggleAttribute("disabled");
-        var section = input.getAttribute("section");
-        var setting = input.getAttribute("setting");
-        fetch(`{{ url_for('set_config_item') }}?setting=${setting}&section=${section}&value=${input.value}`)
-        .then((response) => {
-            if(!response.ok) {
-                switch(response.status) {
-                    case 500: {
-                        flashToast("An internal server error occurred");
-                        break;
-                    }
-                    case 426: {
-                        flashToast("Request made with HTTP, but HTTPS is required");
-                        break;
-                    }
-                    default: {
-                        flashToast("An unknown error occurred:");
-                        flashToast(response.json().status);
-                    }
-                }
-                icon.classList.remove("bi-arrow-clockwise");
-                icon.classList.remove("rotating");
-                icon.classList.add("bi-x");
-            } else {
-                icon.classList.remove("bi-arrow-clockwise");
-                icon.classList.remove("rotating");
-                icon.classList.add("bi-check");
-                input.placeholder = input.value;
-                input.value = "";
-            }
+        function submitEntry(input, icon) {
             input.toggleAttribute("disabled");
-        });
-    }
+            var section = input.getAttribute("section");
+            var setting = input.getAttribute("setting");
+            fetch(`{{ url_for('set_config_item') }}?setting=${setting}&section=${section}&value=${input.value}`)
+            .then((response) => {
+                if(!response.ok) {
+                    switch(response.status) {
+                        case 500: {
+                            flashToast("An internal server error occurred");
+                            break;
+                        }
+                        case 426: {
+                            flashToast("Request made with HTTP, but HTTPS is required");
+                            break;
+                        }
+                        default: {
+                            flashToast("An unknown error occurred:");
+                            flashToast(response.json().status);
+                        }
+                    }
+                    icon.classList.remove("bi-arrow-clockwise");
+                    icon.classList.remove("rotating");
+                    icon.classList.add("bi-x");
+                } else {
+                    icon.classList.remove("bi-arrow-clockwise");
+                    icon.classList.remove("rotating");
+                    icon.classList.add("bi-check");
+                    input.placeholder = input.value;
+                    input.value = "";
+                }
+                input.toggleAttribute("disabled");
+            });
+        }
 
-    for(var box of document.getElementsByClassName("input-textbox")) {
-        box.addEventListener("dblclick", (event) => {
-            if(event.target.value == "") {
-                event.target.value = event.target.placeholder;
-            }
-        });
+        for(var box of document.getElementsByClassName("input-textbox")) {
+            box.addEventListener("dblclick", (event) => {
+                if(event.target.value == "") {
+                    event.target.value = event.target.placeholder;
+                }
+            });
 
-        let entryCooldown = 2000; // 2 seconds
-        let cooldownTimer;
-        box.addEventListener("input", (event) => {
-            clearTimeout(cooldownTimer);
+            let entryCooldown = 2000; // 2 seconds
+            let cooldownTimer;
+            box.addEventListener("input", (event) => {
+                clearTimeout(cooldownTimer);
 
-            icon = event.target.parentElement.getElementsByTagName("i")[0];
-            if(icon.classList.contains("bi-check")) {
-                icon.classList.remove("bi-check");
-            } else if(icon.classList.contains("bi-x")) {
-                icon.classList.remove("bi-x");
-            }
+                icon = event.target.parentElement.getElementsByTagName("i")[0];
+                if(icon.classList.contains("bi-check")) {
+                    icon.classList.remove("bi-check");
+                } else if(icon.classList.contains("bi-x")) {
+                    icon.classList.remove("bi-x");
+                }
 
-            if(event.target.value.length == 0) {
-                // Empty textbox
-                icon.classList.remove("rotating");
-                icon.classList.add("bi-check");
-                return;
-            }
+                if(event.target.value.length == 0) {
+                    // Empty textbox
+                    icon.classList.remove("rotating");
+                    icon.classList.add("bi-check");
+                    return;
+                }
 
-            icon.classList.add("bi-arrow-clockwise");
-            icon.classList.add("rotating");
+                icon.classList.add("bi-arrow-clockwise");
+                icon.classList.add("rotating");
 
-            cooldownTimer = setTimeout(submitEntry, entryCooldown, event.target, icon);
-        });
-    }
+                cooldownTimer = setTimeout(submitEntry, entryCooldown, event.target, icon);
+            });
+        }
     </script>
     <script type="text/javascript">
         function getActive() {
