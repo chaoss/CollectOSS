@@ -139,7 +139,7 @@ body {
     position: absolute;
     /* Able to position it, overlaying the other image */
     left: 0px;
-    /* Customise the position, but make sure it */
+    /* Customize the position, but make sure it */
     top: 0px;
     /* is the same as .circle-transparent */
     z-index: -1;
