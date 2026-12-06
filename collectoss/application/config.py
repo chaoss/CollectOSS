@@ -182,7 +182,14 @@ class SystemConfig():
             config_sources.append( DatabaseConfig(session, logger) )
 
         self.config_sources = config_sources
-        
+    
+    @property
+    def is_writable(self) -> bool:
+        try:
+            self._get_writable_source()
+        except NotWriteableException:
+            return False
+        return True
 
     def _get_writable_source(self) -> 'ConfigStore':
         """Returns the highest precedence source that can be written to.

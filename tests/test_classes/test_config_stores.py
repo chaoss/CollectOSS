@@ -134,6 +134,39 @@ class TestJSONConfig:
 
         assert cfg.get_section("Section1") == expected_dict
 
+@pytest.mark.unit
+def test_json_only_config_not_writable():
+
+        default_dict = {
+            "Section1": {"alpha": 1, "beta": "x"},
+            "Section2": {"gamma": False, "delta": 3.14},
+        }
+
+        override_dict = {
+            "Section1": {"beta": "y"},
+            "Section2": {"gamma": False, "delta": 3.14},
+        }
+
+        cfg = SystemConfig(None, None, [JsonConfig(default_dict, mock_logger), JsonConfig(override_dict, mock_logger)])
+
+
+        assert cfg.is_writable == False
+
+
+@pytest.mark.unit
+@pytest.mark.database
+def test_json_and_db_config_writable_if_ordered(collectoss_db_session):
+
+        default_dict = {
+            "Section1": {"alpha": 1, "beta": "x"},
+            "Section2": {"gamma": False, "delta": 3.14},
+        }
+
+        cfg = SystemConfig(None, None, [JsonConfig(default_dict, mock_logger), DatabaseConfig(collectoss_db_session, mock_logger)])
+
+
+        assert cfg.is_writable == True
+    
 
 @pytest.mark.unit
 def test_dict_to_config_table_happy_path():
