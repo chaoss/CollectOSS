@@ -505,7 +505,14 @@
     }
     var deauthorize = function(button, token) {
         if (button.getAttribute("data-confirm")) {
-            window.location.replace("{{ url_for('user_app_deauthorize') }}?token=" + token)
+            var form = document.createElement("form");
+            form.method = "POST";
+            form.action = "{{ url_for('user_app_deauthorize') }}";
+            var input = document.createElement("input");
+            input.type = "hidden"; input.name = "token"; input.value = token;
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
         } else {
             setConfirm(button);
         }

@@ -75,12 +75,15 @@ def user_authorize():
 @ssl_required
 @api_key_required
 def generate_session(application):
-    # Some apps use form data instead of arguments
-    code = request.args.get("code") or request.form.get("code")
+
+    if request.args.get("grant_type") or request.args.get("code"):
+        return jsonify({"status": "Credentials must be sent in the request body, not the URL query string"}), 400
+
+    code = request.form.get("code")
     if not code:
         return jsonify({"status": "Missing argument: code"}), 400
 
-    grant_type = request.args.get("grant_type") or request.form.get("grant_type")
+    grant_type = request.form.get("grant_type")
 
     if "code" not in grant_type:
         return jsonify({"status": "Invalid grant type"})
@@ -115,16 +118,20 @@ def generate_session(application):
 
     return response
 
-@app.route(f"/{API_VERSION}/user/session/refresh", methods=["GET", "POST"])
+@app.route(f"/{API_VERSION}/user/session/refresh", methods=["POST"])
 @ssl_required
 @api_key_required
 def refresh_session(application):
-    refresh_token_str = request.args.get("refresh_token")
+
+    if request.args.get("refresh_token") or request.args.get("grant_type"):
+        return jsonify({"status": "Credentials must be sent in the request body, not the URL query string"}), 400
+    
+    refresh_token_str = request.form.get("refresh_token")
 
     if not refresh_token_str:
         return jsonify({"status": "Missing argument: refresh_token"}), 400
 
-    if request.args.get("grant_type") != "refresh_token":
+    if request.form.get("grant_type") != "refresh_token":
         return jsonify({"status": "Invalid grant type"})
 
     with get_session() as session:

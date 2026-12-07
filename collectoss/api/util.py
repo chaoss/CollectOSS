@@ -105,7 +105,7 @@ def get_bearer_token():
     Extract Client token from request header
 """
 def get_client_token():
-    token = get_token("Client") or request.args.get("client_secret")
+    token = get_token("Client")
 
     # Apparently some client applications don't use the oauth standard recommendations
     if not token:
@@ -125,6 +125,10 @@ def api_key_required(fun):
     # TODO Optionally rate-limit non authenticated users instead of rejecting requests
     @wraps(fun)
     def wrapper(*args, **kwargs):
+
+        if request.args.get("client_secret"):
+            return jsonify({"status": "Credentials must be sent in the request body, not the URL query string"}), 400
+        
         client_token = get_client_token()
 
         # If valid:
