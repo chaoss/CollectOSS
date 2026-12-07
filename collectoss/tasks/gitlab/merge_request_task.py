@@ -23,6 +23,7 @@ def collect_gitlab_merge_requests(repo_git: str) -> int:
 
 
     logger = logging.getLogger(collect_gitlab_merge_requests.__name__)
+    instance_id = 2 # gitlab.com
 
     repo_id = get_repo_by_repo_git(repo_git).repo_id
 
@@ -33,7 +34,7 @@ def collect_gitlab_merge_requests(repo_git: str) -> int:
     mr_data = retrieve_all_mr_data(repo_git, logger, key_auth)
 
     if mr_data:
-        mr_ids = process_merge_requests(mr_data, f"{owner}/{repo}: Mr task", repo_id, logger)
+        mr_ids = process_merge_requests(mr_data, f"{owner}/{repo}: Mr task", repo_id, logger, instance_id)
 
         return mr_ids
     else:
@@ -80,7 +81,7 @@ def retrieve_all_mr_data(repo_git: str, logger, key_auth) -> None:
     return all_data
 
 
-def process_merge_requests(data, task_name, repo_id, logger):
+def process_merge_requests(data, task_name, repo_id, logger, instance_id):
     """
     Retrieve only the needed data for mr label data from the api response
 
@@ -89,6 +90,7 @@ def process_merge_requests(data, task_name, repo_id, logger):
         task_name: name of the task as well as the repo being processed
         repo_id: collectoss id for the repo
         logger: logging object
+        instance_id: the id of the ForgeInstance that is currently being collected.
     
     Returns:
         List of parsed MR ids.
@@ -109,8 +111,9 @@ def process_merge_requests(data, task_name, repo_id, logger):
         mr, contributor_data = process_mr_contributors(mr, tool_source, tool_version, data_source)
 
         contributors += contributor_data
-
-        merge_requests.append(extract_needed_pr_data_from_gitlab_merge_request(mr, repo_id, tool_source, tool_version))
+        extracted_mr = extract_needed_pr_data_from_gitlab_merge_request(mr, repo_id, tool_source, tool_version)
+        extracted_mr['instance_id'] = instance_id
+        merge_requests.append(extracted_mr)
 
         assignees = extract_needed_merge_request_assignee_data(mr["assignees"], repo_id, tool_source, tool_version, data_source)
 
@@ -128,7 +131,7 @@ def process_merge_requests(data, task_name, repo_id, logger):
     batch_insert_contributors(logger, contributors)
 
     logger.info(f"{task_name}: Inserting mrs of length: {len(merge_requests)}")
-    pr_natural_keys = ["repo_id", "pr_src_id"]
+    pr_natural_keys = ["instance_id", "pr_src_id"]
     pr_string_fields = ["pr_src_title", "pr_body"]
     pr_return_columns = ["pull_request_id", "pr_src_id"]
     pr_return_data = bulk_insert_dicts(logger, merge_requests, PullRequest, pr_natural_keys, return_columns=pr_return_columns, string_fields=pr_string_fields)
