@@ -166,8 +166,9 @@ def test_extract_data_from_pr_list(github_api_key_headers):
     tool_source = "Pr Task"
     tool_version = "2.0"
     data_source = "Github API"
+    instance_id = 1
 
-    pr_dicts, pr_mapping_data, pr_numbers, contributors = extract_data_from_pr_list(raw_pr_data, repo_id, tool_source, tool_version, data_source)
+    pr_dicts, pr_mapping_data, pr_numbers, contributors = extract_data_from_pr_list(raw_pr_data, repo_id, tool_source, tool_version, data_source, instance_id)
 
     assert pr_dicts is not None
     assert pr_mapping_data is not None
