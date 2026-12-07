@@ -84,15 +84,15 @@ class GithubDataAccess:
     def check_prs_enabled(self, owner: str, repo: str,) -> bool:
         """
         Checks whether pull requests are enabled for a repository.
-        Returns False if PRs are disabled (404 on /pulls) and true if there are PRs.
+        Returns False if PRs are disabled and true if they are enabled.
         """
         try:
-            url = self.endpoint_url(f"repos/{owner}/{repo}/pulls", {"per_page": "1"})
-            self.get_resource_page_count(url)
-            return True
+            url = self.endpoint_url(f"repos/{owner}/{repo}")
+            data = self.get_resource(url)
+            return data.get("has_pull_requests")
         except UrlNotFoundException:
-            self.logger.info(f"{owner}/{repo}: Pull requests are disabled. Skipping PR collection.")
-            return False
+            self.logger.error(f"{owner}/{repo}: Pull request check failed, assuming PRs are enabled")
+            return True
 
 
     def paginate_resource(self, url):
