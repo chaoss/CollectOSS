@@ -89,7 +89,7 @@ class GithubDataAccess:
         try:
             url = self.endpoint_url(f"repos/{owner}/{repo}")
             data = self.get_resource(url)
-            return data.get("has_pull_requests")
+            return data.get("has_pull_requests", True)
         except UrlNotFoundException:
             self.logger.error(f"{owner}/{repo}: Pull request check failed - repo not found")
             return False
