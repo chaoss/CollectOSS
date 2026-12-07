@@ -89,6 +89,10 @@ def upgrade():
                 existing_nullable=True,
                 nullable=False,
                 schema='data')
+    # The current except Exception does not catch KeyboardInterrupt.
+    # It would not cover every interruption. For example, a process kill or host failure
+    # cannot run Python cleanup. Cleanup can also fail if the database connection is
+    # unavailable. In those cases, the committed column and completed batches can remain.
     except Exception:
         logger.exception("Backfill failed; rolling back and dropping instance_id column to prepare for a retry")
         # Diagnose the most likely failure cause before cleanup: rows whose pr_url matched
