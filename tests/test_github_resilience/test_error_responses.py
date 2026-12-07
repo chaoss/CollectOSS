@@ -44,12 +44,12 @@ def test_check_prs_enabled(fake_github, scenario, expected):
     fake_github(scenario)
     assert client().check_prs_enabled("owner", "repo") is expected
 
-
+@pytest.mark.meta
 @pytest.mark.unit
 def test_respond_overrides_the_scenario(fake_github):
     """Failure means gh.respond() no longer overrides a scenario rule."""
     gh = fake_github("normal")
-    gh.respond(r"/pulls$", 404, {"message": "Not Found"})
+    gh.respond(r"^/repos/[^/]+/[^/]+$", 200, {"has_pull_requests": False})
     assert client().check_prs_enabled("owner", "repo") is False
 
 
