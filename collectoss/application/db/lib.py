@@ -10,7 +10,7 @@ from typing import List, Any, Optional, Union
 from typing_extensions import deprecated
 
 from collectoss.application.db.models import Config, Repo, Commit, WorkerOauth, Issue, PullRequest, PullRequestReview, ContributorsAlias,UnresolvedCommitEmail, Contributor, CollectionStatus, UserGroup, RepoGroup
-# TODO: CollectionState should be moved to augur/application/db/ to eliminate
+# TODO: CollectionState should be moved to collectoss/application/db/ to eliminate
 # this cross-layer dependency — same issue as the correction.py import above.
 from collectoss.tasks.util.collection_state import CollectionState
 from collectoss.application.db.timestamp_utils import correct_timestamp
@@ -20,7 +20,7 @@ from collectoss.application.db.session import remove_duplicates_by_uniques, remo
 
 logger = logging.getLogger("db_lib")
 
-@deprecated("This is a legacy method. Use AugurConfig.get_value instead")
+@deprecated("This is a legacy method. Use SystemConfig.get_value instead")
 def get_value(section_name: str, setting_name: str) -> Optional[Any]:
     """Get the value of a setting from the config.
 
