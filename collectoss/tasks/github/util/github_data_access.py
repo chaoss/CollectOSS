@@ -91,8 +91,12 @@ class GithubDataAccess:
             data = self.get_resource(url)
             return data.get("has_pull_requests")
         except UrlNotFoundException:
-            self.logger.error(f"{owner}/{repo}: Pull request check failed, assuming PRs are enabled")
-            return True
+            self.logger.error(f"{owner}/{repo}: Pull request check failed - repo not found")
+            return False
+        except Exception as e:
+            self.logger.error(f"{owner}/{repo}: Pull request check failed - {e}")
+            self.logger.error(e, exc_info=True)
+            return False
 
 
     def paginate_resource(self, url):
