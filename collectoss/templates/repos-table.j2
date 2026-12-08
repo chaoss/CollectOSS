@@ -1,20 +1,30 @@
+{% if repos or query_key %}
+<!-- Top pagination and search toolbar start -->
+<div class="repo-toolbar d-flex flex-wrap flex-md-nowrap align-items-start justify-content-between mb-3">
+    {% if repos %}
+    <nav aria-label="Repository pagination menu" class="repo-pagination overflow-auto">
+        <ul class="pagination mb-0">
+            <li class="page-item {% if activePage == 0 %} disabled {% else %} w3-hover-purple {% endif %}">
+                <a class="page-link" href="{{ url_for(PS, q=query_key, p=(activePage - 1), s=sorting, r=reverse)}}" {% if activePage == 0 %} tabindex="-1" {% endif %}>Previous</a>
+            </li>
+            {% for page in range(0, pages|int + 1) %}
+            <li class="page-item">
+                <a class="page-link {% if page == activePage %} paginationActive {% else %} w3-hover-blue {% endif %}" href="{{ url_for(PS, q=query_key, p=page, s=sorting, r=reverse)}}">{{page + 1}}</a>
+            </li>
+            {% endfor %}
+            <li class="page-item {% if activePage == pages|int %} disabled {% endif %}">
+                <a class="page-link" href="{{ url_for(PS, q=query_key, p=(activePage + 1), s=sorting, r=reverse)}}" {% if activePage == pages|int %} tabindex="-1" {% endif %}>Next</a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+    <form class="d-flex repo-search-form ms-auto" method="get" action="?">
+        <input class="form-control me-2" name="q" type="search" placeholder="Filter Repos" aria-label="Search" value="{{query_key or ''}}">
+        <button class="btn repo-search-btn" type="submit">Search</button>
+    </form>
+</div>
+{% endif %}
 {% if repos %}
-<!-- Top pagination menu start -->
-<nav aria-label="Repository pagination menu" class="overflow-auto">
-    <ul class="pagination">
-        <li class="page-item {% if activePage == 0 %} disabled {% else %} w3-hover-purple {% endif %}">
-            <a class="page-link" href="{{ url_for(PS, q=query_key, p=(activePage - 1), s=sorting, r=reverse)}}" {% if activePage == 0 %} tabindex="-1" {% endif %}>Previous</a>
-        </li>
-        {% for page in range(0, pages|int + 1) %}
-        <li class="page-item">
-            <a class="page-link {% if page == activePage %} paginationActive {% else %} w3-hover-blue {% endif %}" href="{{ url_for(PS, q=query_key, p=page, s=sorting, r=reverse)}}">{{page + 1}}</a>
-        </li>
-        {% endfor %}
-        <li class="page-item {% if activePage == pages|int %} disabled {% endif %}">
-            <a class="page-link" href="{{ url_for(PS, q=query_key, p=(activePage + 1), s=sorting, r=reverse)}}" {% if activePage == pages|int %} tabindex="-1" {% endif %}>Next</a>
-        </li>
-    </ul>
-</nav>
 <!-- Table start -->
 {# Create the header row for the repo table:
     Here we dynamically generate the header row by defining a dictionary list
