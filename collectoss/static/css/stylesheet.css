@@ -135,6 +135,41 @@ body {
     color: var(--color-fg);
 }
 
+.repo-toolbar {
+    gap: 0.75rem;
+}
+
+.repo-pagination {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.repo-search-form {
+    flex: 0 0 auto;
+    max-width: 100%;
+}
+
+.repo-search-btn {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent-dark);
+    color: var(--color-fg);
+    flex-shrink: 0;
+}
+
+.repo-search-btn:hover,
+.repo-search-btn:focus,
+.repo-search-btn:active {
+    background-color: var(--color-accent-dark);
+    border-color: var(--color-accent-dark);
+    color: var(--color-fg);
+}
+
+@media (max-width: 575.98px) {
+    .repo-search-form {
+        width: 100%;
+    }
+}
+
 .sorting-link {
     color: var(--color-fg-contrast);
     text-decoration: none;
