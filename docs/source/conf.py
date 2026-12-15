@@ -134,7 +134,7 @@ source_suffix = '.rst'
 master_doc = 'index'
 
 # General information about the project.
-project = __name__
+project = 'CollectOSS'
 copyright = __copyright__
 author = __author__
 
