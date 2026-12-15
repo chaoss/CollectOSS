@@ -5,7 +5,6 @@
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <link rel="apple-touch-icon" sizes="180x180"
         href="{{ url_for('static', filename= 'favicon/apple-touch-icon.png') }}">
     <link rel="icon" type="image/png" sizes="32x32"
@@ -64,6 +63,12 @@
                                     class="ms-2 d-none d-md-inline">Configuration</span>
                             </a>
                         </li>
+                        <li>
+                            <a id="worker-oauth-link" href="#worker-oauth" class="nav-link px-sm-0 px-2">
+                                <i class="fs-5 bi-key"></i><span class="ms-2 d-none d-md-inline">Worker Oauth
+                                    Keys</span>
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -78,7 +83,6 @@
                             <div class="card-body">
                                 <div class="row justify-content-end">
                                     <h1>TODO</h1>
-                                    {# Buttons for restart/shutdown can be added here if needed #}
                                 </div>
                             </div>
                         </div>
@@ -173,6 +177,95 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Worker Oauth Keys Section -->
+                    <div id="worker-oauth-div" hidden>
+                        <h1>Worker Oauth Keys</h1>
+
+                        <!-- Valid Keys Table -->
+                        <h2>Valid Keys</h2>
+                        <div class="display-table table-responsive rounded w3-animate-opacity">
+                            <table class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th><a href="#" class="sorting-link">Key ID</a></th>
+                                        <th><a href="#" class="sorting-link">Platform</a></th>
+                                        <th><a href="#" class="sorting-link">Token</a></th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="worker-oauth-valid-body">
+                                    <!-- Table rows will be populated dynamically from API data -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Invalid Keys Table -->
+                        <h2 class="mt-4">Invalid Keys</h2>
+                        <div class="display-table table-responsive rounded w3-animate-opacity">
+                            <table class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th><a href="#" class="sorting-link">Key ID</a></th>
+                                        <th><a href="#" class="sorting-link">Platform</a></th>
+                                        <th><a href="#" class="sorting-link">Token</a></th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="worker-oauth-invalid-body">
+                                    <!-- Invalid keys will be populated here dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Form to Add New Worker Oauth Key -->
+                        <h2 class="mt-4">Add New Worker Oauth Key</h2>
+                        <div class="card">
+                            <div class="card-body">
+                                <form id="worker-oauth-add-form">
+                                    <div class="row g-2 align-items-center">
+                                        <div class="col-md-3">
+                                            <label for="workerPlatformSelect" class="form-label">Platform</label>
+                                            <select class="form-select" id="workerPlatformSelect" name="platform">
+                                                <option value="github">GitHub</option>
+                                                <option value="gitlab">GitLab</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <label for="workerApiKeyInput" class="form-label">API Key</label>
+                                            <input type="text" class="form-control" id="workerApiKeyInput"
+                                                name="api_key" placeholder="e.g. gho_XXXXXXXXXXXX or glp_XXXXXXXXXXXX">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label d-block">&nbsp;</label>
+                                            <button type="button" class="btn btn-primary w-100"
+                                                onclick="saveWorkerKey()">Add Key</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal (used for key deletion) -->
+    <div class="modal fade" id="confirmation-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Are You Sure?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="modal-text"></p>
+                </div>
+                <div class="modal-footer">
+                    <button id="confirmation-button" type="button" class="btn btn-primary"
+                        data-bs-dismiss="modal">Continue</button>
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Cancel</button>
                 </div>
             </div>
         </div>
@@ -281,6 +374,245 @@
                 cooldownTimer = setTimeout(submitEntry, entryCooldown, event.target, icon);
             });
         }
+    </script>
+    <!-- Worker Oauth Keys Scripts -->
+    <script type="text/javascript">
+        function toggleKey(elementId) {
+            var el = document.getElementById(elementId);
+            var btn = el.nextElementSibling;
+            var actualKey = el.getAttribute("data-key");
+            if (el.innerText.trim() === actualKey) {
+                el.innerText = "**************";
+                btn.innerText = "Show";
+            } else {
+                el.innerText = actualKey;
+                btn.innerText = "Hide";
+            }
+        }
+
+        function deleteKey(keyName) {
+            var codeElement = document.getElementById("worker-key-" + keyName);
+            if (!codeElement) {
+                codeElement = document.getElementById("worker-invalid-key-" + keyName);
+            }
+            if (!codeElement) {
+                flashToast("Key element not found.");
+                return;
+            }
+
+            var token = codeElement.getAttribute("data-key");
+
+            var row = codeElement.closest("tr");
+            if (!row) {
+                flashToast("Table row not found.");
+                return;
+            }
+
+            var platform = row.cells[1].textContent.trim();
+            if (!platform) {
+                flashToast("Platform information is missing.");
+                return;
+            }
+
+            var modalText = document.getElementById("modal-text");
+            modalText.innerHTML = "Are you sure you want to delete the key for " + platform + "?";
+
+            var confirmModal = new bootstrap.Modal(document.getElementById('confirmation-modal'));
+            var confirmButton = document.getElementById("confirmation-button");
+
+            console.log(platform, token)
+            confirmButton.onclick = function () {
+                fetch("{{ url_for('delete_oauth_key') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        platform: platform,
+                        token: token
+                    })
+                })
+                    .then(response => {
+                        if (response.ok) {
+                            row.remove();
+                            flashToast("Key deleted successfully.");
+                        } else {
+                            flashToast("Failed to delete key.");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error deleting key:", error);
+                        flashToast("Error deleting key.");
+                    });
+            };
+
+            confirmModal.show();
+        }
+
+        function saveWorkerKey() {
+            var platform = document.getElementById("workerPlatformSelect").value;
+            var keyInput = document.getElementById("workerApiKeyInput").value.trim();
+            if (!keyInput) {
+                alert("Please enter an API key");
+                return;
+            }
+            // Send the new oauth key to the backend
+            fetch("{{ url_for('new_oauth_keys') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    platform: platform,
+                    token: keyInput
+                })
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(data => {
+                            throw new Error(data.message || "Failed to add key");
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    alert("API key added successfully!");
+                    document.getElementById("workerApiKeyInput").value = "";
+                })
+                .catch(error => {
+                    alert("Error: " + error.message);
+                });
+        }
+
+        // Fetch and update valid keys table from API on page load
+        window.addEventListener("load", function () {
+            fetch("{{ url_for('get_oauth_keys') }}")
+                .then(response => response.json())
+                .then(data => {
+                    // Expected data format:
+                    // {
+                    //    "github_api_key": "ghp_jksfldjkla",
+                    //    "gitlab_api_key": "glpat_fjdkla",
+                    //    "customplatform_api_key": "custom_XXXXXXXXXXXX"
+                    // }
+                    const tbody = document.getElementById("worker-oauth-valid-body");
+                    tbody.innerHTML = ""; // clear existing rows
+                    let count = 1;
+                    // Iterate over each unique key (keyName) and its token
+                    for (const [keyName, token] of Object.entries(data)) {
+                        let platform = "";
+                        if (keyName.toLowerCase().includes("github")) {
+                            platform = "GitHub";
+                        } else if (keyName.toLowerCase().includes("gitlab")) {
+                            platform = "GitLab";
+                        } else {
+                            platform = keyName.replace("_api_key", "");
+                        }
+                        const tr = document.createElement("tr");
+
+                        const idCell = document.createElement("td");
+                        idCell.textContent = count;
+                        tr.appendChild(idCell);
+
+                        const platformCell = document.createElement("td");
+                        platformCell.textContent = platform;
+                        tr.appendChild(platformCell);
+
+                        const tokenCell = document.createElement("td");
+                        const code = document.createElement("code");
+                        code.id = "worker-key-" + keyName;
+                        code.setAttribute("data-key", token);
+                        code.textContent = "**************";
+                        tokenCell.appendChild(code);
+                        const toggleButton = document.createElement("button");
+                        toggleButton.className = "btn btn-sm btn-outline-secondary";
+                        toggleButton.textContent = "Show";
+                        toggleButton.addEventListener("click", function () {
+                            toggleKey(code.id);
+                        });
+                        tokenCell.appendChild(toggleButton);
+                        tr.appendChild(tokenCell);
+
+                        const actionCell = document.createElement("td");
+                        const deleteButton = document.createElement("button");
+                        deleteButton.className = "btn btn-danger btn-sm";
+                        deleteButton.textContent = "Delete";
+                        deleteButton.addEventListener("click", function () {
+                            deleteKey(keyName);
+                        });
+                        actionCell.appendChild(deleteButton);
+                        tr.appendChild(actionCell);
+
+                        tbody.appendChild(tr);
+                        count++;
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching worker oauth keys:", error);
+                });
+        });
+
+        window.addEventListener("load", function () {
+            fetch("{{ url_for('get_invalid_keys') }}")
+                .then(response => response.json())
+                .then(data => {
+                    // Expected data format:
+                    // {
+                    //    "github": [{"id": 1, "token": "ghp_XXX", "name": "Key Name"}, ...],
+                    //    "gitlab": [{"id": 2, "token": "glp_YYY", "name": "Key Name"}, ...],
+                    //    "otherplatform": [ ... ]
+                    // }
+                    const tbody = document.getElementById("worker-oauth-invalid-body");
+                    tbody.innerHTML = "";
+                    let count = 1;
+                    // Iterate over each platform and its invalid keys array
+                    Object.entries(data).forEach(([platform, keys]) => {
+                        keys.forEach(key => {
+                            const tr = document.createElement("tr");
+
+                            const idCell = document.createElement("td");
+                            idCell.textContent = count;
+                            tr.appendChild(idCell);
+
+                            const platformCell = document.createElement("td");
+                            platformCell.textContent = platform.charAt(0).toUpperCase() + platform.slice(1);
+                            tr.appendChild(platformCell);
+
+                            const tokenCell = document.createElement("td");
+                            const code = document.createElement("code");
+                            // Use the key's id to uniquely identify the DOM element
+                            code.id = "worker-invalid-key-" + key.id;
+                            code.setAttribute("data-key", key.token);
+                            code.textContent = "**************";
+                            tokenCell.appendChild(code);
+                            const toggleButton = document.createElement("button");
+                            toggleButton.className = "btn btn-sm btn-outline-secondary";
+                            toggleButton.textContent = "Show";
+                            toggleButton.addEventListener("click", function () {
+                                toggleKey(code.id);
+                            });
+                            tokenCell.appendChild(toggleButton);
+                            tr.appendChild(tokenCell);
+
+                            const actionCell = document.createElement("td");
+                            const deleteButton = document.createElement("button");
+                            deleteButton.className = "btn btn-danger btn-sm";
+                            deleteButton.textContent = "Delete";
+                            deleteButton.addEventListener("click", function () {
+                                deleteKey(key.id);
+                            });
+                            actionCell.appendChild(deleteButton);
+                            tr.appendChild(actionCell);
+
+                            tbody.appendChild(tr);
+                            count++;
+                        });
+                    });
+                })
+                .catch(error => {
+                    console.error("Error fetching invalid worker oauth keys:", error);
+                });
+        });
     </script>
 
     <!-- Set Active Section on page load if specified in URL -->
