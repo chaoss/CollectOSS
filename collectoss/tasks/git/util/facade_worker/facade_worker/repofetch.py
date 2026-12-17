@@ -38,7 +38,6 @@ from collectoss.application.db.models.data import *
 from collectoss.application.db.models.operations import CollectionStatus
 from collectoss.application.db.util import execute_session_query
 from collectoss.application.db.lib import execute_sql, get_repo_by_repo_git, set_clone_path_by_repo_id
-from typing_extensions import deprecated
 
 class GitCloneError(Exception):
     pass
@@ -178,112 +177,6 @@ def git_repo_initialize(facade_helper, session, repo_git):
             raise GitCloneError(f"Could not clone {git}")
 
     facade_helper.log_activity('Info', f"Fetching new repos (complete)")
-
-
-@deprecated("Deprecated functionality. No longer used. Should be re-purposed in start_tasks when tasks are being scheduled")
-def check_for_repo_updates(session, repo_git):
-
-    # Check the last time a repo was updated and if it has been longer than the
-    # update_frequency, mark its project for updating during the next analysis.
-    raise NotImplementedError(
-        "This functionality is deprecated and won't work with present facade versions")
-    session.update_status('Checking if any repos need to update')
-    session.log_activity('Info', 'Checking repos to update')
-
-    update_frequency = session.get_setting('update_frequency')
-
-    get_initialized_repos = s.sql.text("""SELECT repo_id FROM repo WHERE repo_status NOT LIKE 'New%' 
-        AND repo_status != 'Delete' 
-        AND repo_status != 'Analyze' AND repo_status != 'Empty'
-        AND repo_git = :value""").bindparams(value=repo_git)
-
-    # repos = fetchall_data_from_sql_text(get_initialized_repos)#list(cfg.cursor)
-    repo = execute_sql(get_initialized_repos).fetchone()
-
-    if repo:
-
-        # Figure out which repos have been updated within the waiting period
-
-        get_last_update = s.sql.text("""SELECT NULL FROM repos_fetch_log WHERE
-            repos_id=:repo_id AND status='Up-to-date' AND
-            date >= CURRENT_TIMESTAMP(6) - INTERVAL :update_freq HOUR """).bindparams(repo_id=repo['repo_id'], update_freq=update_frequency[0])
-
-        result = fetchall_data_from_sql_text(get_last_update)
-        # If the repo has not been updated within the waiting period, mark it.
-        # Also mark any other repos in the project, so we only recache the
-        # project once per waiting period.
-
-        if len(result) == 0:
-            mark_repo = s.sql.text("""UPDATE repo
-                SET repo_status='Update' 
-                        WHERE repo.ctid IN (
-                SELECT repo.ctid FROM repo JOIN repo_groups ON repo.repo_group_id=repo_groups.repo_group_id
-                AND repo.repo_id=:repo_id 
-                AND repo.repo_status != 'Empty')""").bindparams(repo_id=repo['repo_id'])
-
-            # ("UPDATE repos r JOIN projects p ON p.id = r.projects_id "
-            #     "SET status='Update' WHERE "
-            #     "r.id=%s and r.status != 'Empty'")
-
-            execute_sql(mark_repo)
-
-    # Mark the entire project for an update, so that under normal
-    # circumstances caches are rebuilt only once per waiting period.
-
-    update_project_status = s.sql.text("""UPDATE repo
-        SET repo_status='Update' 
-                WHERE repo.ctid IN (
-        SELECT repo.ctid FROM repo LEFT JOIN repo a ON repo.repo_group_id=a.repo_group_id
-        AND repo.repo_status='Update'
-        AND repo.repo_status != 'Analyze' 
-        AND repo.repo_status != 'Empty')
-        AND repo.repo_git = :value""").bindparams(value=repo_git)
-
-    # ("UPDATE repos r LEFT JOIN repos s ON r.projects_id=s.projects_id "
-    #     "SET r.status='Update' WHERE s.status='Update' AND "
-    #     "r.status != 'Analyze' AND r.status != 'Empty'")
-
-    session.insert_or_update_data(update_project_status)
-
-    session.log_activity('Info', 'Checking repos to update (complete)')
-
-# Deprecated. No longer used.
-
-@deprecated("This functionality is deprecated and won't work with present facade versions")
-def force_repo_updates(session, repo_git):
-    raise NotImplementedError(
-        "This functionality is deprecated and won't work with present facade versions")
-
-# Set the status of all non-new repos to "Update".
-
-    session.update_status('Forcing all non-new repos to update')
-    session.log_activity('Info', 'Forcing repos to update')
-
-    get_repo_ids = s.sql.text("""UPDATE repo SET repo_status='Update' WHERE repo_status
-        NOT LIKE 'New%' AND repo_status!='Delete' AND repo_status !='Empty'
-        AND repo_git=:value""").bindparams(value=repo_git)
-    execute_sql(get_repo_ids)
-
-    session.log_activity('Info', 'Forcing repos to update (complete)')
-
-# Deprecated. No longer used.
-
-@deprecated("This functionality is deprecated and won't work with present facade versions")
-def force_repo_analysis(session, repo_git):
-    raise NotImplementedError(
-        "This functionality is deprecated and won't work with present facade versions")
-
-    session.update_status('Forcing all non-new repos to be analyzed')
-    session.log_activity('Info', 'Forcing repos to be analyzed')
-
-    set_to_analyze = s.sql.text("""UPDATE repo SET repo_status='Analyze' WHERE repo_status
-        NOT LIKE 'New%' AND repo_status!='Delete' AND repo_status != 'Empty'
-        AND repo_git=:repo_git_ident""").bindparams(repo_git_ident=repo_git)
-
-    execute_sql(set_to_analyze)
-
-    session.log_activity('Info', 'Forcing repos to be analyzed (complete)')
-
 
 def git_repo_updates(facade_helper, repo_git):
 
