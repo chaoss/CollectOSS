@@ -41,17 +41,8 @@ logger = SystemLogger("collectoss", reset_logfiles=reset_logs).get_logger()
 def cli(ctx):
     ctx.obj = DatabaseContext()
 
-@cli.command("start")
-@click.option("--disable-collection", is_flag=True, default=False, help="Turns off data collection workers")
-@click.option("--development", is_flag=True, default=False, help="Enable development mode, implies --disable-collection")
-@click.option("--pidfile", default="main.pid", help="File to store the controlling process ID in")
-@click.option('--port')
-@test_connection
-@test_db_connection
-@with_database
-@click.pass_context
-def start(ctx, disable_collection, development, pidfile, port):
-    """Start CollectOSS's backend server."""
+def _setup_runtime(ctx, disable_collection, development, pidfile):
+    """Initialize pidfile, signal handlers, file limits, and runtime environment variables."""
     with open(pidfile, "w") as pidfile_io:
         pidfile_io.write(str(os.getpid()))
 
@@ -74,31 +65,21 @@ def start(ctx, disable_collection, development, pidfile, port):
     if development:
         SystemEnv.set("COLLECTOSS_DEV", "1")
         logger.info("Starting in development mode")
-    
+
     SystemEnv.set("COLLECTOSS_PIDFILE", pidfile)
 
+    if disable_collection:
+        SystemEnv.set("COLLECTOSS_DISABLE_COLLECTION", "1")
+
+    return manager
+
+
+def _start_webserver(host, port, development):
+    """Start the Gunicorn API server and wait until /api responds."""
     try:
         gunicorn_location = os.getcwd() + "/collectoss/api/gunicorn_conf.py"
     except FileNotFoundError:
         logger.error("\n\nPlease run collectoss commands in the root directory\n\n")
-
-    host = get_value("Server", "host")
-
-    if not port:
-        port = get_value("Server", "port")
-    
-    SystemEnv.set("COLLECTOSS_PORT", str(port))
-    
-    if disable_collection:
-        SystemEnv.set("COLLECTOSS_DISABLE_COLLECTION", "1")
-    
-    core_worker_count = get_value("Celery", 'core_worker_count')
-    secondary_worker_count = get_value("Celery", 'secondary_worker_count')
-    facade_worker_count = get_value("Celery", 'facade_worker_count')
-
-
-    # create rabbit messages so if it failed on shutdown the queues are clean
-    cleanup_collection_status_and_rabbit(logger, ctx.obj.engine)
 
     # Retrieve the log directory from the configuration or default to current directory
     log_dir = get_value("Logging", "logs_directory") or "."
@@ -106,16 +87,15 @@ def start(ctx, disable_collection, development, pidfile, port):
 
     gunicorn_command = f"gunicorn -c {gunicorn_location} -b {host}:{port} collectoss.api.server:app --log-file {gunicorn_log_file}"
     server = subprocess.Popen(gunicorn_command.split(" "))
-    manager.server = server
 
     logger.info("awaiting Gunicorn start")
     while not server.poll():
         try:
             api_response = requests.get(f"http://{host}:{port}/api")
-        except requests.exceptions.ConnectionError as e:
+        except requests.exceptions.ConnectionError:
             time.sleep(0.5)
             continue
-        
+
         if not api_response.ok:
             logger.critical("Gunicorn failed to start or was not reachable. Exiting")
             exit(247)
@@ -123,81 +103,133 @@ def start(ctx, disable_collection, development, pidfile, port):
     else:
         logger.critical("Gunicorn was shut down abnormally. Exiting")
         exit(247)
-    
+
     logger.info('Gunicorn webserver started...')
     logger.info(f'CollectOSS is running at: {"http" if development else "https"}://{host}:{port}')
     logger.info(f"The API is available at '{api_response.json()['route']}'")
+    return server
 
-    processes = start_celery_worker_processes((core_worker_count, secondary_worker_count, facade_worker_count), disable_collection)
-    manager.processes = processes
 
-    celery_beat_schedule_db = SystemEnv.get("CELERYBEAT_SCHEDULE_DB", "celerybeat-schedule.db")
-    if os.path.exists(celery_beat_schedule_db):
-            logger.info("Deleting old task schedule")
-            os.remove(celery_beat_schedule_db)
+def _remove_pidfile(pidfile):
+    """Remove the pidfile if it still exists."""
+    if os.path.exists(pidfile):
+        try:
+            os.unlink(pidfile)
+        except OSError as e:
+            logger.error(f"Could not remove pidfile {pidfile}: {e}")
 
-    log_level = get_value("Logging", "log_level")
-    celery_beat_process = None
-    celery_command = f"celery -A collectoss.tasks.init.celery_app.celery_app beat -l {log_level.lower()} -s {celery_beat_schedule_db}"
-    celery_beat_process = subprocess.Popen(celery_command.split(" "))
-    manager.celery_beat_process = celery_beat_process    
-    keypub = KeyPublisher()
-    manager.keypub = keypub
-    
-    if not disable_collection:
-        if SystemEnv.get('COLLECTOSS_DOCKER_DEPLOY') != "1":
-            orchestrator = subprocess.Popen("python keyman/Orchestrator.py".split())
 
-        # Wait for orchestrator startup
-        if not keypub.wait(republish=True):
-            logger.critical("Key orchestrator did not respond in time")
-            return
-        
-        # load keys
-        ghkeyman = GithubApiKeyHandler(logger)
-        glkeyman = GitlabApiKeyHandler(logger)
-
-        for key in ghkeyman.keys:
-            keypub.publish(key, "github_rest")
-            keypub.publish(key, "github_graphql")
-            keypub.publish(key, "github_search")
-
-        for key in glkeyman.keys:
-            keypub.publish(key, "gitlab_rest")
-        
-        with DatabaseSession(logger, engine=ctx.obj.engine) as session:
-
-            clean_collection_status(session)
-            assign_orphan_repos_to_default_user(session)
-        
-        create_collection_status_records.si().apply_async()
-        time.sleep(3)
-
-        #put contributor breadth back in. Not sure why it was commented out
-        contributor_breadth_model.si().apply_async()
-
-        # start cloning repos when collectoss starts
-        clone_repos.si().apply_async()
-
-        process_contributors.si().apply_async()
-
-        collection_monitor.si().apply_async()
-        
-    else:
-        logger.info("Collection disabled")
-    
+def _wait_for_server(server, pidfile):
+    """Block until the webserver exits and clean up the pidfile."""
     try:
         server.wait()
     except KeyboardInterrupt:
         # Signal handler will take care of cleanup
         pass
     finally:
-        # Ensure pidfile is cleaned up if we exit normally
-        if os.path.exists(pidfile):
-            try:
-                os.unlink(pidfile)
-            except OSError as e:
-                logger.error(f"Could not remove pidfile {pidfile}: {e}")
+        _remove_pidfile(pidfile)
+
+
+def _start_celery_beat():
+    """Clear any stale Celery beat schedule database and launch the beat process."""
+    celery_beat_schedule_db = SystemEnv.get("CELERYBEAT_SCHEDULE_DB", "celerybeat-schedule.db")
+    if os.path.exists(celery_beat_schedule_db):
+        logger.info("Deleting old task schedule")
+        os.remove(celery_beat_schedule_db)
+
+    log_level = get_value("Logging", "log_level")
+    celery_command = f"celery -A collectoss.tasks.init.celery_app.celery_app beat -l {log_level.lower()} -s {celery_beat_schedule_db}"
+    return subprocess.Popen(celery_command.split(" "))
+
+
+def _start_collection_services(ctx, manager):
+    """Initialize KeyPublisher, publish API keys, reset collection state, and schedule initial tasks."""
+    keypub = KeyPublisher()
+    manager.keypub = keypub
+    if SystemEnv.get('COLLECTOSS_DOCKER_DEPLOY') != "1":
+        subprocess.Popen("python keyman/Orchestrator.py".split())
+
+    # Wait for orchestrator startup
+    if not keypub.wait(republish=True):
+        logger.critical("Key orchestrator did not respond in time")
+        return False
+
+    # load keys
+    ghkeyman = GithubApiKeyHandler(logger)
+    glkeyman = GitlabApiKeyHandler(logger)
+
+    for key in ghkeyman.keys:
+        keypub.publish(key, "github_rest")
+        keypub.publish(key, "github_graphql")
+        keypub.publish(key, "github_search")
+
+    for key in glkeyman.keys:
+        keypub.publish(key, "gitlab_rest")
+
+    with DatabaseSession(logger, engine=ctx.obj.engine) as session:
+        clean_collection_status(session)
+        assign_orphan_repos_to_default_user(session)
+
+    create_collection_status_records.si().apply_async()
+    time.sleep(3)
+
+    # put contributor breadth back in. Not sure why it was commented out
+    contributor_breadth_model.si().apply_async()
+
+    # start cloning repos when collectoss starts
+    clone_repos.si().apply_async()
+
+    process_contributors.si().apply_async()
+
+    collection_monitor.si().apply_async()
+    return True
+
+
+@cli.command("start")
+@click.option("--disable-collection", is_flag=True, default=False, help="Turns off data collection workers")
+@click.option("--development", is_flag=True, default=False, help="Enable development mode, implies --disable-collection")
+@click.option("--pidfile", default="main.pid", help="File to store the controlling process ID in")
+@click.option('--port')
+@test_connection
+@test_db_connection
+@with_database
+@click.pass_context
+def start(ctx, disable_collection, development, pidfile, port):
+    """Start CollectOSS's backend server."""
+    manager = _setup_runtime(ctx, disable_collection, development, pidfile)
+
+    host = get_value("Server", "host")
+    if not port:
+        port = get_value("Server", "port")
+    SystemEnv.set("COLLECTOSS_PORT", str(port))
+
+    # Start components independent of data collection (API server and frontend worker)
+    server = _start_webserver(host, port, development)
+    manager.server = server
+
+    if disable_collection:
+        manager.processes = start_celery_worker_processes((0, 0, 0), disable_collection=True)
+        logger.info("Collection disabled")
+        _wait_for_server(server, pidfile)
+        return
+
+    # Purge stale queues before starting collection workers so they do not consume old tasks
+    cleanup_collection_status_and_rabbit(logger, ctx.obj.engine)
+
+    core_worker_count = get_value("Celery", 'core_worker_count')
+    secondary_worker_count = get_value("Celery", 'secondary_worker_count')
+    facade_worker_count = get_value("Celery", 'facade_worker_count')
+    manager.processes = start_celery_worker_processes(
+        (core_worker_count, secondary_worker_count, facade_worker_count),
+        disable_collection=False,
+    )
+    manager.celery_beat_process = _start_celery_beat()
+
+    if not _start_collection_services(ctx, manager):
+        _remove_pidfile(pidfile)
+        return
+
+    _wait_for_server(server, pidfile)
 
 def start_celery_worker_processes(worker_counts: tuple[int, int, int], disable_collection=False):
     """
@@ -323,6 +355,28 @@ def kill(ctx):
     stop_processes(signal.SIGKILL, logger, ctx.obj.engine)
 
 
+def _has_collection_processes(backend_processes):
+    """Return True if any running backend process is a collection worker or beat scheduler."""
+    if SystemEnv.get_bool("COLLECTOSS_DISABLE_COLLECTION", False):
+        return False
+
+    for process in backend_processes:
+        info = getattr(process, "info", None) or {}
+        env = info.get("environ") or {}
+        if env.get("COLLECTOSS_DISABLE_COLLECTION") == "1":
+            continue
+
+        cmdline_parts = [part.lower() for part in (info.get("cmdline") or [])]
+        if any(
+            part in ("beat", "scheduling", "secondary", "facade")
+            or part.startswith(("core:", "scheduling:", "secondary:", "facade:"))
+            for part in cmdline_parts
+        ):
+            return True
+
+    return False
+
+
 def stop_processes(signal, logger, engine):
     """
     Stops collectoss with the given signal, 
@@ -330,12 +384,10 @@ def stop_processes(signal, logger, engine):
     """
 
     backend_processes = get_backend_processes()
-    # if celery is running, run the cleanup function
-    process_names = [process.name() for process in backend_processes]
 
     _broadcast_signal_to_processes(backend_processes, broadcast_signal=signal, given_logger=logger)
 
-    if "celery" in process_names:
+    if _has_collection_processes(backend_processes):
         cleanup_collection_status_and_rabbit(logger, engine)
 
 
