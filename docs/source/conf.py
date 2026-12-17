@@ -76,7 +76,7 @@ here = os.path.abspath(os.path.dirname(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(here, '../..')))
 
 # Now importing variables from metadata.py
-from metadata import __copyright__, __release__, __version__, __author__friendly_name__
+from metadata import __copyright__, __release__, __version__, __author, __friendly_name__
 
 # -- General configuration ------------------------------------------------
 
