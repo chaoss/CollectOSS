@@ -76,7 +76,7 @@ here = os.path.abspath(os.path.dirname(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(here, '../..')))
 
 # Now importing variables from metadata.py
-from metadata import __copyright__, __release__, __version__, __author__
+from metadata import __copyright__, __release__, __version__, __author__, __friendly_name__
 
 # -- General configuration ------------------------------------------------
 
@@ -134,7 +134,7 @@ source_suffix = '.rst'
 master_doc = 'index'
 
 # General information about the project.
-project = __name__
+project = __friendly_name__
 copyright = __copyright__
 author = __author__
 

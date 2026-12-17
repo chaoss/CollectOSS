@@ -1,5 +1,5 @@
 #SPDX-License-Identifier: MIT
-__name__ = "collectoss"
+__friendly_name__ = "CollectOSS"
 __slug__ = "collectoss"
 __url__ = "https://github.com/chaoss/collectoss"
 
