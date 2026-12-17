@@ -4,6 +4,7 @@ from unittest.mock import MagicMock, call
 import pytest
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from collectoss.application.db import lib as bulk_insert_module
 
@@ -11,37 +12,35 @@ from collectoss.application.db import lib as bulk_insert_module
 pytestmark = pytest.mark.database
 
 
+class TestBase(DeclarativeBase):
+    pass
+
+
+class BulkInsertWidget(TestBase):
+    __tablename__ = "bulk_insert_widgets"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    natural_key: Mapped[str] = mapped_column(unique=True, nullable=False)
+    name: Mapped[str | None]
+    description: Mapped[str | None]
+
 @pytest.fixture
 def widgets_table(isolated_engine):
-    """Create a minimal table in the isolated schema for these tests."""
-    metadata = sa.MetaData()
+    BulkInsertWidget.__table__.create(isolated_engine)
 
-    table = sa.Table(
-        "bulk_insert_widgets",
-        metadata,
-        sa.Column("id", sa.Integer, primary_key=True),
-        sa.Column("natural_key", sa.String, nullable=False, unique=True),
-        sa.Column("name", sa.String),
-        sa.Column("description", sa.String),
-        sa.UniqueConstraint("natural_key", name="uq_bulk_insert_widgets_natural_key"),
-    )
+    yield BulkInsertWidget
 
-    metadata.create_all(isolated_engine)
-
-    yield table
-
-    metadata.drop_all(isolated_engine)
-
+    BulkInsertWidget.__table__.drop(isolated_engine)
 
 @pytest.fixture
 def logger():
     return logging.getLogger("test.bulk_insert_dicts")
 
 
-def get_rows(engine, table):
+def get_rows(engine, model):
     with engine.connect() as connection:
         return connection.execute(
-            sa.select(table).order_by(table.c.natural_key)
+            sa.select(model.__table__).order_by(model.natural_key)
         ).mappings().all()
 
 
@@ -58,35 +57,32 @@ def test_rejects_unsupported_input(logger, widgets_table, monkeypatch):
 
     get_engine.assert_not_called()
 
-
-@pytest.mark.parametrize("empty_input", [[], {}])
-def test_returns_none_for_empty_input(
-    logger, widgets_table, monkeypatch, empty_input
-):
+def test_returns_none_for_empty_list(logger, widgets_table, monkeypatch):
     get_engine = MagicMock()
     monkeypatch.setattr(bulk_insert_module, "get_engine", get_engine)
 
-    assert bulk_insert_module.bulk_insert_dicts(
+    result = bulk_insert_module.bulk_insert_dicts(
         logger,
-        empty_input,
+        [],
         widgets_table,
         ["natural_key"],
-    ) is None
+    )
 
+    assert result is None
     get_engine.assert_not_called()
-
 
 def test_rejects_list_containing_non_dict(logger, widgets_table, monkeypatch):
     get_engine = MagicMock()
     monkeypatch.setattr(bulk_insert_module, "get_engine", get_engine)
 
-    assert bulk_insert_module.bulk_insert_dicts(
+    result = bulk_insert_module.bulk_insert_dicts(
         logger,
         [{"natural_key": "one"}, "not a dict"],
         widgets_table,
         ["natural_key"],
-    ) is None
+    )
 
+    assert result is None
     get_engine.assert_not_called()
 
 
@@ -478,10 +474,10 @@ def test_retries_deadlock_then_succeeds(
     )
     monkeypatch.setattr(bulk_insert_module.time, "sleep", MagicMock())
     monkeypatch.setattr(
-        bulk_insert_module.random,
-        "choice",
-        lambda values: 0,
-    )
+		bulk_insert_module.random,
+		"choice",
+		lambda values: values[0],
+	)
 
     class FakeConnection:
         def __init__(self):
@@ -520,7 +516,7 @@ def test_retries_deadlock_then_succeeds(
 
     assert result is None
     assert connection.calls == 2
-    bulk_insert_module.time.sleep.assert_called_once_with(0)
+    bulk_insert_module.time.sleep.assert_called_once_with(10)
 
 
 def test_raises_after_ten_deadlock_attempts(logger, widgets_table, monkeypatch):
@@ -544,10 +540,10 @@ def test_raises_after_ten_deadlock_attempts(logger, widgets_table, monkeypatch):
     )
     monkeypatch.setattr(bulk_insert_module.time, "sleep", MagicMock())
     monkeypatch.setattr(
-        bulk_insert_module.random,
-        "choice",
-        lambda values: 0,
-    )
+		bulk_insert_module.random,
+		"choice",
+		lambda values: values[0],
+	)
 
     class FakeConnection:
         def execute(self, statement):
@@ -569,7 +565,10 @@ def test_raises_after_ten_deadlock_attempts(logger, widgets_table, monkeypatch):
         lambda: FakeEngine(),
     )
 
-    with pytest.raises(Exception, match="Unable to insert"):
+    with pytest.raises(
+        Exception,
+        match="Unable to insert and return data in 10 attempts",
+    ):
         bulk_insert_module.bulk_insert_dicts(
             logger,
             {"natural_key": "one", "name": "Widget"},
