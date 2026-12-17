@@ -172,4 +172,38 @@ logger = logging.getLogger(__name__)
 def test_remove_duplicates_by_uniques(data, natural_keys, expected):
     assert remove_duplicates_by_uniques(data, natural_keys) == expected
 
-    
+@pytest.mark.unit
+def test_missing_unique_key_raises_clear_error():
+    rows = [
+        {"id": 1, "name": "one"},
+        {"name": "missing id"},
+    ]
+
+    with pytest.raises(ValueError, match="id"):
+        remove_duplicates_by_uniques(rows, ["id"])
+
+
+@pytest.mark.unit
+def test_empty_unique_key_list():
+    rows = [
+        {"id": 1},
+        {"id": 2},
+    ]
+
+    # Choose and document one behavior:
+    # - reject an empty unique-key list, or
+    # - treat every row as having the same empty key.
+    with pytest.raises(ValueError, match="unique"):
+        remove_duplicates_by_uniques(rows, [])
+
+@pytest.mark.unit
+def test_does_not_mutate_input_rows():
+    rows = [
+        {"id": 1, "name": "one"},
+        {"id": 1, "name": "duplicate"},
+    ]
+    original = [row.copy() for row in rows]
+
+    remove_duplicates_by_uniques(rows, ["id"])
+
+    assert rows == original
