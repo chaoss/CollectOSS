@@ -5,7 +5,7 @@ import pytest
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-from collectoss.application.db import bulk_insert as bulk_insert_module
+from collectoss.application.db import lib as bulk_insert_module
 
 
 pytestmark = pytest.mark.database
