@@ -8,6 +8,7 @@ This section details describes production deployment of CollectOSS.
    :maxdepth: 1
 
    production
+   migration
 
 **THIS SECTION IS UNDER CONSTRUCTION.**
 
