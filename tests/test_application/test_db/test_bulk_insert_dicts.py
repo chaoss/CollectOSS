@@ -85,6 +85,19 @@ def test_rejects_list_containing_non_dict(logger, widgets_table, monkeypatch):
     assert result is None
     get_engine.assert_not_called()
 
+def test_returns_none_for_empty_dict(logger, widgets_table, monkeypatch):
+    get_engine = MagicMock()
+    monkeypatch.setattr(bulk_insert_module, "get_engine", get_engine)
+
+    result = bulk_insert_module.bulk_insert_dicts(
+        logger,
+        {},
+        widgets_table,
+        ["natural_key"],
+    )
+
+    assert result is None
+    get_engine.assert_not_called()
 
 def test_accepts_single_dict_and_returns_requested_columns(
     logger, widgets_table, isolated_engine, monkeypatch
