@@ -170,8 +170,7 @@ class FacadeHelper():
         execute_sql(query)
 
     def log_activity(self, level, status):
-        # Log an activity based upon urgency and user's preference.  If the log level is
-        # "Debug", then just print it and don't save it in the database.
+        # Log an activity based upon urgency and user's preference.
         log_options = ('Error','Quiet','Info','Verbose','Debug')
         logmsg = f"* {status}\n"
         if level == "Error":

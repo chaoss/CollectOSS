@@ -42,17 +42,6 @@ def update_repo_log(logger, facade_helper, repos_id,status):
 
 # Log a repo's fetch status
 	facade_helper.log_activity("Info",f"{status} {repos_id}")
-	#log_message = ("INSERT INTO repos_fetch_log (repos_id,status) "
-	#	"VALUES (%s,%s)")
-	try:
-		log_message = s.sql.text("""INSERT INTO repos_fetch_log (repos_id,status) 
-            VALUES (:repo_id,:repo_status)""").bindparams(repo_id=repos_id,repo_status=status)
-
-		#bulk_insert_dicts(data,t_repos_fetch_log,['repos_id','status'])
-		execute_sql(log_message)
-	except Exception as e:
-		logger.error(f"Ran into error in update_repo_log: {e}")
-		pass
 
 def trim_commits(facade_helper, repo_id,commits):
 
