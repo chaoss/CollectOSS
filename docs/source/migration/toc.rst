@@ -7,6 +7,3 @@ This section covers migration tasks for existing CollectOSS deployments.
    :maxdepth: 1
 
    database-rename
-
-
-
