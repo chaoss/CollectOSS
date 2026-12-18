@@ -36,7 +36,8 @@ from collectoss.application.db.models import CollectionStatus, Repo
 from collectoss.tasks.util.collection_state import CollectionState
 from collectoss.tasks.util.collection_util import *
 from collectoss.tasks.git.util.facade_worker.facade_worker.utilitymethods import get_facade_weight_time_factor
-from collectoss.application.db.lib import execute_sql, get_session
+from collectoss.application.db import get_session
+from collectoss.application.db.lib import execute_sql
 from collectoss.application.config import SystemConfig
 
 RUNNING_DOCKER = SystemEnv.get('COLLECTOSS_DOCKER_DEPLOY') == "1"
