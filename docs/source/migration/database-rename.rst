@@ -1,10 +1,5 @@
-Migration
-=========
-
-This page covers migration tasks for existing CollectOSS deployments.
-
 Renaming the Database
----------------------
+=====================
 
 If you need to rename the PostgreSQL database itself (for example, when
 migrating away from the legacy ``augur`` name), the rename has to be done
