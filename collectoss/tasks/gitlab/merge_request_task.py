@@ -5,7 +5,7 @@ from collectoss.tasks.init.celery_app import CoreRepoCollectionTask
 from collectoss.tasks.gitlab.gitlab_api_handler import GitlabApiHandler
 from collectoss.application.db.data_parse import extract_needed_pr_data_from_gitlab_merge_request, extract_needed_merge_request_assignee_data, extract_needed_mr_label_data, extract_needed_mr_reviewer_data, extract_needed_mr_commit_data, extract_needed_mr_file_data, extract_needed_mr_metadata, extract_needed_gitlab_mr_message_ref_data, extract_needed_gitlab_message_data, extract_needed_gitlab_contributor_data
 from collectoss.tasks.github.util.util import get_gitlab_repo_identifier, add_key_value_pair_to_dicts
-from collectoss.application.db.models import PullRequest, PullRequestLabel, PullRequestMeta, PullRequestCommit, PullRequestFile, PullRequestMessageRef, Repo, Message, Contributor, PullRequestAssignee
+from collectoss.application.db.models import PullRequest, PullRequestLabel, PullRequestMeta, PullRequestCommit, PullRequestFile, PullRequestMessageRef, Repo, Message, PullRequestAssignee
 from collectoss.tasks.gitlab.gitlab_random_key_auth import GitlabRandomKeyAuth
 from collectoss.tasks.util.worker_util import remove_duplicate_dicts
 from collectoss.application.db import get_session

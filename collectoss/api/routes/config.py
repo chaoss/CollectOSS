@@ -6,8 +6,6 @@ import logging
 from flask import request, jsonify, current_app
 import sqlalchemy as s
 
-# Disable the requirement for SSL by setting env["COLLECTOSS_DEV"] = True
-from collectoss.application.config import get_development_flag
 from collectoss.application.db import get_session
 from collectoss.api.util import ssl_required, admin_required
 from collectoss.application.db.models import Config
