@@ -11,7 +11,8 @@ from collectoss.application.db.data_parse import extract_needed_issue_data_from_
 from collectoss.tasks.github.util.util import get_gitlab_repo_identifier, add_key_value_pair_to_dicts
 from collectoss.application.db.models import Issue, IssueLabel, IssueAssignee, IssueMessageRef, Message, Contributor, Repo
 from collectoss.tasks.util.worker_util import remove_duplicate_dicts
-from collectoss.application.db.lib import bulk_insert_dicts, get_repo_by_repo_git, get_session, batch_insert_contributors
+from collectoss.application.db import get_session
+from collectoss.application.db.lib import bulk_insert_dicts, get_repo_by_repo_git, batch_insert_contributors
 from collectoss.tasks.gitlab.gitlab_random_key_auth import GitlabRandomKeyAuth
 
 platform_id = 2

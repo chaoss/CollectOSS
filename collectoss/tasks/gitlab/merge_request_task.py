@@ -8,7 +8,8 @@ from collectoss.tasks.github.util.util import get_gitlab_repo_identifier, add_ke
 from collectoss.application.db.models import PullRequest, PullRequestLabel, PullRequestMeta, PullRequestCommit, PullRequestFile, PullRequestMessageRef, Repo, Message, Contributor, PullRequestAssignee
 from collectoss.tasks.gitlab.gitlab_random_key_auth import GitlabRandomKeyAuth
 from collectoss.tasks.util.worker_util import remove_duplicate_dicts
-from collectoss.application.db.lib import bulk_insert_dicts, get_repo_by_repo_git, get_session, batch_insert_contributors
+from collectoss.application.db import get_session
+from collectoss.application.db.lib import bulk_insert_dicts, get_repo_by_repo_git, batch_insert_contributors
 
 platform_id = 2
 

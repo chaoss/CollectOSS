@@ -14,7 +14,8 @@ from collectoss.tasks.github.util.github_task_session import GithubTaskManifest
 from collectoss.tasks.github.util.util import get_owner_repo
 from collectoss.tasks.util.worker_util import remove_duplicate_dicts
 from collectoss.application.db.models import PullRequestEvent, IssueEvent, Contributor, Repo
-from collectoss.application.db.lib import get_repo_by_repo_git, bulk_insert_dicts, get_issues_by_repo_id, get_pull_requests_by_repo_id, update_issue_closed_cntrbs_by_repo_id, get_session, get_engine, get_core_data_last_collected, batch_insert_contributors, get_batch_size
+from collectoss.application.db import get_session, get_engine
+from collectoss.application.db.lib import get_repo_by_repo_git, bulk_insert_dicts, get_issues_by_repo_id, get_pull_requests_by_repo_id, update_issue_closed_cntrbs_by_repo_id, get_core_data_last_collected, batch_insert_contributors, get_batch_size
 
 
 

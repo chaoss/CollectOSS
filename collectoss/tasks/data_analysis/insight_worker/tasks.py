@@ -10,7 +10,8 @@ from sklearn.ensemble import IsolationForest
 import warnings
 
 from collectoss.tasks.init.celery_app import celery_app as celery
-from collectoss.application.db.lib import get_value, get_repo_by_repo_git, get_session
+from collectoss.application.db import get_session
+from collectoss.application.db.lib import get_value, get_repo_by_repo_git
 from collectoss.application.db.models import ChaossMetricStatus, RepoInsight, RepoInsightsRecord
 from collectoss.tasks.init.celery_app import MLRepoCollectionTask
 
