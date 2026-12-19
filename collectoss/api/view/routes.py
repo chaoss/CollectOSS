@@ -9,7 +9,7 @@ from flask import render_template, request, redirect, url_for, session, flash
 from .utils import *
 from collectoss.api.util import admin_required, development_required
 from flask_login import login_user, logout_user, current_user, login_required
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
 from collectoss.application.db.models import User, Repo, ClientApplication
 from .server import LoginException
@@ -205,11 +205,18 @@ def authorize_user():
 @app.route('/account/delete')
 @login_required
 def user_delete():
-    if current_user.delete(db_session)[0]:
-        flash(f"Account {current_user.login_name} successfully removed")
+    username = current_user.login_name
+    try:
+        deleted, details = current_user.delete(db_session)
+    except SQLAlchemyError as error:
+        db_session.rollback()
+        deleted, details = False, error
+
+    if deleted:
+        flash(f"Account {username} successfully removed")
         logout_user()
     else:
-        logger.error(f"Exception occurred while deleting account {current_user.login_name}: {e}")
+        logger.error("Failed to delete account %s: %s", username, details)
         flash("An error occurred removing the account")
 
     return redirect(url_for("root"))
