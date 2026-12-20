@@ -216,7 +216,7 @@ def user_delete():
         flash(f"Account {username} successfully removed")
         logout_user()
     else:
-        logger.error("Failed to delete account %s: %s", username, details)
+        logger.error(f"Failed to delete account  {username}: {details}")
         flash("An error occurred removing the account")
 
     return redirect(url_for("root"))
