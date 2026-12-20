@@ -69,10 +69,31 @@ def test_redis_list_extend(redis_list, data):
 
     for i in range(0, len(data)):
     
-        assert int(redis.lindex(redis_list.redis_list_key, i)) == data[i]        
+        assert int(redis.lindex(redis_list.redis_list_key, i)) == data[i]
 
 
+def test_redis_list_delitem_returns_none(monkeypatch):
+    class FakeRedis:
+        def __init__(self, items):
+            self.items = list(items)
 
+        def lpop(self, _key, count):
+            popped = self.items[:count]
+            self.items = self.items[count:]
+            return popped
 
+        def lpush(self, _key, *values):
+            for value in values:
+                self.items.insert(0, value)
 
+    fake_redis = FakeRedis(["a", "b", "c"])
+    monkeypatch.setattr(
+        "collectoss.tasks.util.redis_list.get_redis_connection",
+        lambda: fake_redis,
+    )
 
+    rlist = RedisList("test_delitem")
+    result = rlist.__delitem__(1)
+
+    assert result is None
+    assert fake_redis.items == ["a", "c"]
