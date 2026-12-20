@@ -33,7 +33,8 @@ from collectoss.application.db.models import *
 from collectoss.tasks.git.util.helpers import get_absolute_clone_path
 from .config import FacadeHelper as FacadeHelper
 from collectoss.tasks.util.worker_util import calculate_date_weight_from_timestamps
-from collectoss.application.db.lib import execute_sql, fetchall_data_from_sql_text, remove_working_commits_by_repo_id_and_hashes, remove_commits_by_repo_id_and_hashes, get_repo_by_repo_git, get_session
+from collectoss.application.db import get_session
+from collectoss.application.db.lib import execute_sql, fetchall_data_from_sql_text, remove_working_commits_by_repo_id_and_hashes, remove_commits_by_repo_id_and_hashes, get_repo_by_repo_git
 from collectoss.application.db.util import execute_session_query
 #from collectoss.tasks.git.util.facade_worker.facade
 from typing_extensions import deprecated

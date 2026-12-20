@@ -5,7 +5,8 @@ import datetime
 from celery import group, chain
 
 from subprocess import check_output
-from collectoss.application.db.lib import get_session, get_repo_by_repo_git, get_repo_by_repo_id, remove_working_commits_by_repo_id_and_hashes, get_working_commits_by_repo_id, facade_bulk_insert_commits, bulk_insert_dicts, get_missing_commit_message_hashes
+from collectoss.application.db import get_session
+from collectoss.application.db.lib import get_repo_by_repo_git, get_repo_by_repo_id, remove_working_commits_by_repo_id_and_hashes, get_working_commits_by_repo_id, facade_bulk_insert_commits, bulk_insert_dicts, get_missing_commit_message_hashes
 
 from collectoss.tasks.git.util.facade_worker.facade_worker.utilitymethods import trim_commits
 from collectoss.tasks.git.util.facade_worker.facade_worker.utilitymethods import get_parent_commits_set, get_existing_commits_set
