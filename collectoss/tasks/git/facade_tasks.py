@@ -377,8 +377,10 @@ def clone_repos():
                 session.commit()
             except GitCloneError:
                 # continue to next repo, since we can't calculate 
-                # commit_count or weight without the repo cloned
-                setattr(repoStatus,"facade_status", CollectionState.FAILED_CLONE.value)
+                # commit_count or weight without the repo cloned.
+                # Error (not Failed Clone) lets retry_errored_repos pick it up
+                # and passes the collection_status checks (#209)
+                setattr(repoStatus,"facade_status", CollectionState.ERROR.value)
                 session.commit()
             except Exception as e:
                 logger.error(f"Ran into unexpected issue when cloning repositories \n Error: {e}")
