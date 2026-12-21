@@ -375,7 +375,7 @@ def ml_task_success_util(self, repo_git):
 
     engine = self.app.engine
 
-    logger = logging.getLogger(facade_task_success_util.__name__)
+    logger = logging.getLogger(ml_task_success_util.__name__)
 
     logger.info(f"Repo '{repo_git}' succeeded through machine learning task collection")
 
