@@ -1,7 +1,7 @@
 import logging
 
 from collectoss.application.db.session import DatabaseSession
-from collectoss.tasks.github.repo_info.core import *
+from collectoss.tasks.github.repo_info.core import badges_model, repo_info_model
 from collectoss.tasks.init.celery_app import celery_app as celery
 from collectoss.tasks.init.celery_app import CoreRepoCollectionTask
 from collectoss.application.db.lib import get_repo_by_repo_git
