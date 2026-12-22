@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import pytest
 
@@ -58,7 +58,9 @@ class TestRedisList:
         redis_list, fake_redis = build_redis_list()
         fake_redis.lindex.return_value = raw_value
 
-        assert redis_list[0] == expected
+        value = redis_list[0]
+        assert value == expected
+        assert type(value) is type(expected)
         fake_redis.lindex.assert_called_once_with(redis_list.redis_list_key, 0)
 
     def test_iter_skips_none_entries(self):
@@ -71,6 +73,11 @@ class TestRedisList:
         fake_redis.lindex.side_effect = ["token-1", None, "token-2"]
 
         assert list(redis_list) == ["token-1", "token-2"]
+        assert fake_redis.lindex.call_args_list == [
+            call(redis_list.redis_list_key, 0),
+            call(redis_list.redis_list_key, 1),
+            call(redis_list.redis_list_key, 2),
+        ]
 
     def test_setitem_updates_existing_list_with_lset(self):
         """Uses LSET when the Redis key already exists.
@@ -82,6 +89,7 @@ class TestRedisList:
 
         redis_list[1] = "new-token"
 
+        fake_redis.exists.assert_called_once_with(redis_list.redis_list_key)
         fake_redis.lset.assert_called_once_with(redis_list.redis_list_key, 1, "new-token")
         fake_redis.rpush.assert_not_called()
 
@@ -95,6 +103,7 @@ class TestRedisList:
 
         redis_list[0] = "first-token"
 
+        fake_redis.exists.assert_called_once_with(redis_list.redis_list_key)
         fake_redis.rpush.assert_called_once_with(redis_list.redis_list_key, "first-token")
         fake_redis.lset.assert_not_called()
 
