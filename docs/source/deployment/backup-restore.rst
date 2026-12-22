@@ -2,9 +2,7 @@ Backing Up and Restoring CollectOSS
 ===================================
 
 This page describes how to back up a CollectOSS deployment and how to restore
-it, either onto a fresh install or over an existing one. The section
-`How this procedure was tested`_ at the end lists which steps were run and
-which were not.
+it, either onto a fresh install or over an existing one.
 
 .. warning::
 
@@ -25,25 +23,18 @@ also the state CollectOSS needs to run:
 - users, repo groups, and collection status,
 - the schema version (``public.alembic_version``).
 
-Older releases name these schemas ``augur_operations`` and ``augur_data``;
-the migrations rename them to ``operations`` and ``data``.
-
 **The environment.** The ``.env`` file (or however you set environment
 variables) holds the database user and password, the RabbitMQ credentials, and
 the GitHub and GitLab API keys. Without it you cannot reconnect to the
 restored database.
 
-**The** ``config`` **and** ``facade`` **volumes** of the ``core`` service
-(Docker Compose setup):
+**The** ``config`` **and** ``facade`` **volumes** of the ``core`` service:
 
 - ``/config`` holds ``config.yml``, and ``collectoss.json`` if you use one.
 - ``/facade`` holds the git clones of every collected repository. The
   database records which repositories facade has already cloned, so restoring
   the database without this volume leaves those records pointing at clones
   that do not exist. This volume can be very large.
-
-For a bare-metal install, the equivalents are the directories named by
-``CONFIG_DATADIR`` and ``COLLECTOSS_FACADE_REPO_DIRECTORY``.
 
 .. warning::
 
@@ -77,14 +68,8 @@ The *directory* format (``-Fd``) can also dump in parallel, but it cannot be
 written to standard output. A plain SQL dump cannot be checked with
 ``pg_restore --list`` and cannot be restored in parallel.
 
-Use a ``pg_dump`` and ``pg_restore`` whose major version is at least the
-version of the PostgreSQL server (16 in the Docker Compose setup).
-
 Taking a backup
 ---------------
-
-Docker Compose
-^^^^^^^^^^^^^^
 
 Run these commands from the directory that holds ``docker-compose.yml``. The
 commands use the default database user ``augur``; if you set
@@ -141,36 +126,6 @@ commands use the default database user ``augur``; if you set
 
       docker compose start keyman core
 
-Bare metal
-^^^^^^^^^^
-
-1. Stop CollectOSS:
-
-   .. code-block:: bash
-
-      collectoss backend stop
-
-   .. note:: This step has not been tested.
-
-2. Dump the database. Use the host, port, user, and database name from your
-   ``COLLECTOSS_DB`` connection string:
-
-   .. code-block:: bash
-
-      pg_dump -h localhost -p 5432 -U augur -d augur -Fc \
-         -f collectoss-$(date +%F).dump
-
-3. Check the dump:
-
-   .. code-block:: bash
-
-      pg_restore --list collectoss-$(date +%F).dump | head
-
-4. Copy your environment settings and the ``CONFIG_DATADIR`` and
-   ``COLLECTOSS_FACADE_REPO_DIRECTORY`` directories next to the dump.
-
-5. Start CollectOSS again.
-
 Restoring
 ---------
 
@@ -188,9 +143,6 @@ database first.
 
    Dropping the database deletes it. Check the dump with
    ``pg_restore --list`` (step 4 of the backup) before you drop anything.
-
-Docker Compose
-^^^^^^^^^^^^^^
 
 The examples restore a dump named ``collectoss-2026-01-31.dump``; use the
 name of your own file.
@@ -240,33 +192,6 @@ name of your own file.
 
       docker compose up -d
 
-Bare metal
-^^^^^^^^^^
-
-1. Stop CollectOSS (``collectoss backend stop``).
-
-   .. note:: This step has not been tested.
-
-2. Drop the database and create it again. Connect as a user that is allowed
-   to create databases:
-
-   .. code-block:: bash
-
-      dropdb -h localhost -U augur --force augur
-      createdb -h localhost -U augur -O augur augur
-
-3. Load the dump:
-
-   .. code-block:: bash
-
-      pg_restore -h localhost -U augur -d augur --exit-on-error \
-         collectoss-2026-01-31.dump
-
-4. Put back your environment settings and the ``CONFIG_DATADIR`` and
-   ``COLLECTOSS_FACADE_REPO_DIRECTORY`` directories.
-
-5. Compare row counts (see `Checking the restore`_), then start CollectOSS.
-
 Roles and ownership
 ^^^^^^^^^^^^^^^^^^^
 
@@ -299,8 +224,6 @@ starts, it runs ``alembic upgrade head``:
   migration step fails. Run the release that made the backup (or a newer
   one). This is why the :doc:`production` page recommends pinning image
   versions.
-
-  .. note:: Restoring into an older release has not been tested.
 
 To print the schema version:
 
@@ -361,42 +284,3 @@ database again clears the partial load.
 To return to the state before the restore, take a backup of the current
 database first (see `Taking a backup`_), and restore that one if you need to
 go back.
-
-How this procedure was tested
------------------------------
-
-The Docker Compose steps were run on a stack built from ``main`` with
-``docker compose build`` (PostgreSQL 16.16, schema revision 47), after adding
-a repo group with ``collectoss db add-repo-groups`` and a marker file to each
-of the ``config`` and ``facade`` volumes.
-
-Tested:
-
-- Every Docker Compose backup step. ``pg_restore --list`` read the dump.
-- Restore over an existing deployment, after adding a repo group that was not
-  in the backup. Row counts matched, the extra repo group was gone,
-  ``print-db-version`` printed ``47 (head)``, and the API listed the restored
-  repo groups.
-- Restore onto a fresh deployment, after ``docker compose down -v``. The
-  fresh volume held the image's schema at revision 28 before the restore.
-  Row counts matched, and both marker files came back.
-- Restoring onto the image's schema without dropping the database first:
-  it fails with ``schema "spdx" already exists``.
-- Roles and ownership, in a separate ``postgres:16`` container whose only
-  role was ``collectoss``. Without ``--no-owner`` the restore stopped with
-  ``role "augur" does not exist``. After dropping and creating the database
-  again, the restore with ``--no-owner --no-privileges`` succeeded, every
-  table was owned by ``collectoss``, and row counts matched. This also
-  covers the rollback note above.
-- Restoring a revision 28 dump: ``core`` ran migrations 28 to 47 at startup.
-- The bare-metal ``pg_dump``, ``pg_restore --list``, ``dropdb``,
-  ``createdb``, and ``pg_restore`` commands, using PostgreSQL 16 client tools
-  on the host against the database container's published port. Row counts
-  matched.
-
-Not tested:
-
-- ``collectoss backend stop`` and starting CollectOSS on a bare-metal install,
-  and a PostgreSQL server installed directly on the host.
-- Restoring a backup into an older CollectOSS release.
-- The ``flower`` service, which is commented out in ``docker-compose.yml``.
