@@ -331,6 +331,10 @@ def bulk_insert_dicts(logger, data_input: Union[List[dict], dict], table, natura
     # this only counts something as a duplicate if every field is the same
     data = remove_duplicates_by_uniques(data, natural_keys)
 
+    # insert in one fixed order so that tasks writing the same rows lock them in the same order and wait for each other instead of deadlocking.
+    # str() because key values can be None or of mixed types, which python cannot compare
+    data = sorted(data, key=lambda row: [str(row[key]) for key in natural_keys])
+
     # remove null data from string fields
     if string_fields and isinstance(string_fields, list):
         data = remove_null_characters_from_list_of_dicts(data, string_fields)
