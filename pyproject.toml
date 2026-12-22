@@ -156,6 +156,7 @@ testpaths = [
     "tests/test_util/",
     "tests/test_tests/",
     # "tests/test_routes", # runs, but needs a fixture for connecting to the web interface of Augur
+    "tests/test_metrics/test_nadia_badge.py",
     # "tests/test_metrics",
     # "tests/test_tasks",
     # "tests/test_application",
