@@ -17,6 +17,7 @@ from collectoss.tasks.github.releases.tasks import *
 from collectoss.application.environment import SystemEnv
 if SystemEnv.get('COLLECTOSS_DOCKER_DEPLOY') != "1":
     from collectoss.tasks.data_analysis import *
+from collectoss.tasks.data_analysis.dependency_check import ml_dependencies_ready
 from collectoss.tasks.github.detect_move.tasks import detect_github_repo_move_core, detect_github_repo_move_secondary
 from collectoss.tasks.github.releases.tasks import collect_releases
 from collectoss.tasks.github.repo_info.tasks import collect_repo_info, collect_linux_badge_info
@@ -281,7 +282,9 @@ def collection_monitor(self):
             #start_facade_collection(session, max_repo=30)
             enabled_collection_hooks.append(build_facade_repo_collect_request(session, logger, enabled_phase_names, facade_interval))
         
-        if not RUNNING_DOCKER and machine_learning_phase.__name__ in enabled_phase_names:
+        if (not RUNNING_DOCKER
+                and machine_learning_phase.__name__ in enabled_phase_names
+                and ml_dependencies_ready(logger)):
             enabled_collection_hooks.append(build_ml_repo_collect_request(session, logger, enabled_phase_names, ml_interval))
             #start_ml_collection(session,max_repo=5)
         

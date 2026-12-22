@@ -3,6 +3,7 @@
 import re
 import string
 import unicodedata
+from functools import lru_cache
 
 import nltk
 from bs4 import BeautifulSoup
@@ -139,8 +140,15 @@ CONTRACTION_MAP = {
 
 punc=list(string.punctuation)
 
-stopword = nltk.corpus.stopwords.words('english')
 snowBallStemmer = SnowballStemmer("english")
+
+
+@lru_cache(maxsize=None)
+def get_stopwords():
+    # Loaded on first use instead of at import, so importing this module
+    # doesn't need the NLTK stopwords data to be downloaded (see #644).
+    return frozenset(nltk.corpus.stopwords.words('english'))
+
 
 # Expanding contractions
 def expand_contractions(text, contraction_mapping=CONTRACTION_MAP):
@@ -187,7 +195,7 @@ def clean_text(text):
     s = word_tokenize(s)
 
     # Stemming
-    s = " ".join([snowBallStemmer.stem(word) for word in s if len(word)<=30 and word not in stopword])              
+    s = " ".join([snowBallStemmer.stem(word) for word in s if len(word)<=30 and word not in get_stopwords()])              
 
     # Tokenization
     s = re.sub('[0-9]+', '', s)
