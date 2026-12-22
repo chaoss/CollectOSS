@@ -5,8 +5,8 @@ import string
 import unicodedata
 from functools import lru_cache
 
-import nltk
 from bs4 import BeautifulSoup
+from nltk.corpus import stopwords
 from nltk.stem.snowball import SnowballStemmer
 from nltk.tokenize import word_tokenize
 
@@ -147,7 +147,7 @@ snowBallStemmer = SnowballStemmer("english")
 def get_stopwords():
     # Loaded on first use instead of at import, so importing this module
     # doesn't need the NLTK stopwords data to be downloaded (see #644).
-    return frozenset(nltk.corpus.stopwords.words('english'))
+    return frozenset(stopwords.words('english'))
 
 
 # Expanding contractions
