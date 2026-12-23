@@ -224,7 +224,7 @@ def insert_pr_labels(labels: List[dict], logger: logging.Logger) -> None:
     """
     # we are using pr_src_id and pull_request_id to determine if the label is already in the database.
     pr_label_natural_keys = ['pr_src_id', 'pull_request_id']
-    bulk_insert_dicts(labels, PullRequestLabel, pr_label_natural_keys)
+    bulk_insert_dicts(logger, labels, PullRequestLabel, pr_label_natural_keys)
 
 
 def insert_pr_assignees(assignees: List[dict], logger: logging.Logger) -> None:
@@ -254,7 +254,7 @@ def insert_pr_reviewers(reviewers: List[dict], logger: logging.Logger) -> None:
     """
     # we are using pr_src_id and pull_request_id to determine if the label is already in the database.
     pr_reviewer_natural_keys = ["pull_request_id", "pr_reviewer_src_id"]
-    bulk_insert_dicts(reviewers, PullRequestReviewer, pr_reviewer_natural_keys)
+    bulk_insert_dicts(logger, reviewers, PullRequestReviewer, pr_reviewer_natural_keys)
 
 
 def insert_pr_metadata(metadata: List[dict], logger: logging.Logger) -> None:
