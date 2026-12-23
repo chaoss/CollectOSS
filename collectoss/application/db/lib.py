@@ -282,7 +282,7 @@ def batch_insert_contributors(logger, data: Union[List[dict], dict], batch_size 
 
 
 
-def bulk_insert_dicts(logger, data_input: Union[List[dict], dict], table, natural_keys: List[str], return_columns: Optional[List[str]] = None, string_fields: Optional[List[str]] = None, on_conflict_update:bool = True) -> Optional[List[dict]]:
+def bulk_insert_dicts(logger, data_input: Union[List[dict], dict], table, natural_keys: List[str], return_columns: Optional[List[str]] = None, string_fields: Optional[List[str]] = None, on_conflict_update:bool = True, sort_key: Optional[str] = None) -> Optional[List[dict]]:
     """ Provides bulk-insert/update (upsert) capabilitites for adding bulk data (as a column:value dict mapping) into a specific table
 
     Args:
@@ -293,6 +293,7 @@ def bulk_insert_dicts(logger, data_input: Union[List[dict], dict], table, natura
         return_columns (Optional[List[str]], optional): list of the column names to return. Defaults to None.
         string_fields (Optional[List[str]], optional): list of keys in the incoming dicts that should be cleaned to handle bad characters postgres doesnt like. Defaults to None.
         on_conflict_update (bool, optional): whether to update on conflict. Defaults to True.
+        sort_key (Optional[str], optional): column to sort the rows by before the insert, so that tasks writing the same rows lock them in the same order. Rows without a value go last. Defaults to None, which keeps the order as is.
 
     Raises:
         e: _description_
@@ -331,9 +332,9 @@ def bulk_insert_dicts(logger, data_input: Union[List[dict], dict], table, natura
     # this only counts something as a duplicate if every field is the same
     data = remove_duplicates_by_uniques(data, natural_keys)
 
-    # insert in one fixed order so that tasks writing the same rows lock them in the same order and wait for each other instead of deadlocking.
-    # str() because key values can be None or of mixed types, which python cannot compare
-    data = sorted(data, key=lambda row: [str(row[key]) for key in natural_keys])
+    # insert in one fixed order so that tasks writing the same rows wait for each other instead of deadlocking
+    if sort_key:
+        data = sorted(data, key=lambda row: (row[sort_key] is None, row[sort_key]))
 
     # remove null data from string fields
     if string_fields and isinstance(string_fields, list):

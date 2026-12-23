@@ -404,7 +404,8 @@ def _flush_pr_review_comment_batch(
     message_string_fields = ["msg_text"]
     message_return_data = bulk_insert_dicts(
         logger, pr_review_comment_dicts, Message, message_natural_keys,
-        return_columns=message_return_columns, string_fields=message_string_fields
+        return_columns=message_return_columns, string_fields=message_string_fields,
+        sort_key="platform_msg_id"
     )
 
     if message_return_data is None:

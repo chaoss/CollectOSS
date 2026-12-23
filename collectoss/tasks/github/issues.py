@@ -183,7 +183,7 @@ def process_issues(issues, task_name, repo_id, logger) -> None:
     issue_return_columns = ["issue_url", "issue_id"]
     issue_string_columns = ["issue_title", "issue_body"]
     try:
-        issue_return_data = bulk_insert_dicts(logger, issue_dicts, Issue, issue_natural_keys, return_columns=issue_return_columns, string_fields=issue_string_columns)
+        issue_return_data = bulk_insert_dicts(logger, issue_dicts, Issue, issue_natural_keys, return_columns=issue_return_columns, string_fields=issue_string_columns, sort_key="gh_issue_id")
     except IntegrityError as e:
         logger.error(f"Ran into integrity error:{e} \n Offending data: \n{issue_dicts}")
 
