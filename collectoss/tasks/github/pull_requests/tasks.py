@@ -59,7 +59,7 @@ def collect_pull_requests(repo_git: str, full_collection: bool) -> int:
             process_pull_requests(all_data, f"{owner}/{repo}: Github Pr task", repo_id, logger, db_session)
             total_count += len(all_data)
 
-        if total_count > 0:
+        if total_count == 0:
             logger.debug(f"{owner}/{repo} has no pull requests")
             return 0
 
