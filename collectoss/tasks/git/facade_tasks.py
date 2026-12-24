@@ -2,7 +2,7 @@
 
 import logging
 import datetime
-from celery import group, chain
+from celery import chain
 
 from subprocess import check_output
 from collectoss.application.db import get_session
@@ -501,12 +501,13 @@ def facade_phase(repo_git, full_collection):
 
 
     #These tasks need repos to be cloned by facade before they can work.
-    facade_sequence = group(
-        chain(*facade_core_collection),
+    facade_core_collection.extend([
         process_dependency_metrics.si(repo_git),
         process_libyear_dependency_metrics.si(repo_git),
         process_scc_value_metrics.si(repo_git)
-    )
+    ])
+
+    facade_sequence = chain(*facade_core_collection)
 
     logger.info(f"Facade sequence: {facade_sequence}")
     return facade_sequence
