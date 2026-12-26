@@ -81,18 +81,26 @@ dependencies = [
 dev = [
     { include-group = "lint" },
     { include-group = "test" },
+    { include-group = "types" },
     { include-group = "debug" },
     { include-group = "docs" },
 ]
 lint = [
     "pylint",
     "pylint==2.15.5",
+]
+test = [
+    "pytest",
+    "pytest-cov",
+]
+types = [
+    "mypy>=1.18.2",
+    "ty>=1.5.0",
     "types-requests>=2.31.0.6",
     "types-pyyaml>=6.0.12.20250915",
     "types-python-dateutil>=2.9.0.20251008",
     "types-toml>=0.10.8.20240310",
 ]
-test = ["pytest", "pytest-cov", "mypy>=1.18.2",]
 debug = ["ipdb==0.13.9"]
 docs = [
     "docutils==0.20.1",
