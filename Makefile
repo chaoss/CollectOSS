@@ -1,5 +1,7 @@
 #SPDX-License-Identifier: MIT
 
+.PHONY: test test-data test-application test-metric-routes test-python-versions typecheck
+
 default:
 	@ echo "Testing Commands:"
 	@ echo "    test-data                       Start the testing dataset Docker database"
@@ -25,7 +27,6 @@ lint-github-tasks-count:
 #
 # Testing
 #
-.PHONY: test test-data test-application test-metric-routes test-python-versions typecheck
 
 test-data:
 	@ - docker stop test_data
