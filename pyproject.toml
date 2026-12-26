@@ -199,6 +199,11 @@ files = [
     'collectoss/application/environment.py',
     'scripts/**/*.py',
     'docker/**/*.py',
+    'collectoss/application/log_analysis/*.py',
+    'collectoss/application/schema/*.py',
+    'collectoss/tasks/data_analysis/*.py',
+    'collectoss/tasks/db/*.py',
+    'collectoss/tasks/git/*.py',
 ]
 python_version = "3.11"
 ignore_missing_imports = true
