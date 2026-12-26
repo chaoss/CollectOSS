@@ -18,9 +18,6 @@ lint:
 #
 # Testing
 #
-
-
-
 # https://docs.collectoss.org/en/latest/development-guide/testing/toc.html
 test:
 	uv run pytest
