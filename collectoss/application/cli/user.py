@@ -14,7 +14,7 @@ from sqlalchemy.orm import sessionmaker
 
 # TODO: Update these commands to use cli DatabaseContext so this engine is cleaned up
 engine = DatabaseEngine().engine
-Session = sessionmaker(bind=engine)
+session_factory = sessionmaker(bind=engine)
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ def cli():
 def add_user(username, email, firstname, lastname, admin, phone_number, password):
     """Add a new user to the database with email address = EMAIL."""
 
-    session = Session()
+    session = session_factory()
     try:
         if session.query(User).filter(User.login_name == username).first() is not None:
             return click.echo("username already taken")
@@ -64,7 +64,7 @@ def add_user(username, email, firstname, lastname, admin, phone_number, password
 @click.argument("username")
 @click.password_option(help="New password")
 def reset_password(username, password):
-    session = Session()
+    session = session_factory()
     try:
         user = session.query(User).filter(User.login_name == username).first()
 

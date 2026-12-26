@@ -164,8 +164,8 @@ def db_session(database_engine, blank_db_schema):
     connection.execute(s.text(f'SET search_path TO "{blank_db_schema}", public'))
     connection.commit()
 
-    Session = sessionmaker(bind=connection)
-    session = Session()
+    session_factory = sessionmaker(bind=connection)
+    session = session_factory()
 
     try:
         yield session
