@@ -81,19 +81,26 @@ dependencies = [
 dev = [
     { include-group = "lint" },
     { include-group = "test" },
+    { include-group = "types" },
     { include-group = "debug" },
     { include-group = "docs" },
 ]
 lint = [
     "pylint",
-    "mypy>=1.18.2",
     "pylint==2.15.5",
+]
+test = [
+    "pytest",
+    "pytest-cov",
+]
+types = [
+    "mypy>=1.20",
+    "ty>=1.5.0",
     "types-requests>=2.31.0.6",
     "types-pyyaml>=6.0.12.20250915",
     "types-python-dateutil>=2.9.0.20251008",
     "types-toml>=0.10.8.20240310",
 ]
-test = ["pytest", "pytest-cov"]
 debug = ["ipdb==0.13.9"]
 docs = [
     "docutils==0.20.1",
@@ -143,7 +150,7 @@ constraint-dependencies = [
     "graphql-server-core>1.1.1",
 ]
 
-
+# unit tests help ensure the functionality of the code and prevent regressions in behavior
 [tool.pytest.ini_options]
 addopts = "-ra -s"
 testpaths = [
@@ -170,7 +177,7 @@ markers = [
     "system: tests requiring Redis, or live network access, potentially including a database",
 ]
 
-
+# Coverage helps measure which parts of the code have unit tests for planning purposes
 [tool.coverage.run]
 source = ["collectoss", "keyman", "docker", "scripts", "jumpstart"]
 branch = true
@@ -185,16 +192,39 @@ omit = [
 [tool.coverage.report]
 skip_covered = true
 
-
+# mypy is a type checker, flagging violations of the contracts that functions declare. It helps with identifying correctness issues early.
 [tool.mypy]
 files = [
     'collectoss/application/db/*.py',
     'collectoss/application/environment.py',
+    'scripts/**/*.py',
+    'docker/**/*.py',
+    'collectoss/application/log_analysis/*.py',
+    'collectoss/application/schema/*.py',
+    'collectoss/tasks/data_analysis/*.py',
+    'collectoss/tasks/db/*.py',
+    'collectoss/tasks/git/*.py',
+    #'keyman/**/*.py',
+    #'docs/**/*.py',
+    #'jumpstart/**/*.py',
+    #'collectoss/api/*.py'
+    #'collectoss/tasks/*.py'
+    #'collectoss/util/*.py',
+    #'collectoss/application/cli/*.py',
+    #'collectoss/application/*.py',
+    #'collectoss/tasks/github/*.py',
+    #'collectoss/tasks/init/*.py',
+    #'collectoss/tasks/util/*.py',
+    #'collectoss/tasks/*.py',
 ]
+python_version = "3.11"
+check_untyped_defs = true
 ignore_missing_imports = true
 follow_imports = "skip"
 disallow_untyped_defs = false
 exclude_gitignore = true
 
+
+# bandit is a security analysis tool to identify potential vulnerabilities
 [tool.bandit]
 exclude_dirs = ["tests"]

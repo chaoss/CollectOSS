@@ -79,7 +79,7 @@ class SystemEnv:
         os.environ[key] = value
 
     @classmethod
-    def set_default(cls, key: str, value: str) -> None:
+    def set_default(cls, key: str, value: str) -> str | None:
         if cls.get(key) is None:
             cls.set(key, value)
             return value

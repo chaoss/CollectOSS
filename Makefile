@@ -25,7 +25,7 @@ lint-github-tasks-count:
 #
 # Testing
 #
-.PHONY: test test-data test-application test-metric-routes test-python-versions
+.PHONY: test test-data test-application test-metric-routes test-python-versions typecheck
 
 test-data:
 	@ - docker stop test_data
@@ -47,6 +47,8 @@ test-api:
 
 
 
+typecheck:
+	uv run mypy
 
 #
 # UV installation

@@ -3,6 +3,7 @@
 import logging
 import datetime
 from celery import group, chain
+import json
 
 from subprocess import check_output
 from collectoss.application.db import get_session
@@ -14,6 +15,7 @@ from collectoss.tasks.git.util.facade_worker.facade_worker.analyzecommit import 
 from collectoss.tasks.git.util.facade_worker.facade_worker.utilitymethods import get_repo_commit_count, update_facade_scheduling_fields, get_facade_weight_with_commit_count
 
 from collectoss.tasks.git.util.helpers import get_absolute_clone_path
+from collectoss.tasks.github.facade_github.tasks import insert_facade_contributors
 from collectoss.tasks.github.facade_github.tasks import *
 from collectoss.tasks.git.util.facade_worker.facade_worker.config import FacadeHelper
 from collectoss.tasks.util.collection_state import CollectionState
@@ -181,7 +183,7 @@ def facade_fetch_missing_commit_messages(repo_git):
 
     missing_message_hashes = get_missing_commit_message_hashes(repo.repo_id)
 
-    to_insert = []
+    to_insert: list[dict] = []
 
     for hash in missing_message_hashes:
         #Get the huge list of commits to process.
