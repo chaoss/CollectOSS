@@ -13,16 +13,7 @@ default:
 	@ echo "    docs-view                       Generates the documentation, then opens it for local viewing"
 
 lint:
-	@ pylint collectoss
-lint-count:
-	@ pylint collectoss | wc -l
-lint-docs:
-	@ pylint collectoss | grep docstring
-lint-docs-missing:
-	@ pylint collectoss | grep docstring | wc -l
-
-lint-github-tasks-count:
-	@ pylint collectoss | grep collectoss/tasks/github/ | wc -l
+	uv run pylint
 
 #
 # Testing
