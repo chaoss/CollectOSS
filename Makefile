@@ -2,18 +2,6 @@
 
 .PHONY: test typecheck
 
-default:
-	@ echo "Testing Commands:"
-	@ echo "    test-data                       Start the testing dataset Docker database"
-	@ echo "    test                            Runs all tests"
-	@ echo "    test-api                        Run all API tests"
-	@ echo
-	@ echo "Documentation Commands:"
-	@ echo "    docs                            Generates the documentation"
-	@ echo "    docs-view                       Generates the documentation, then opens it for local viewing"
-
-lint:
-	uv run pylint
 
 #
 # Testing
@@ -37,6 +25,8 @@ test-db:
 
 	uv run --env-file="test.env" pytest
 
+lint:
+	uv run pylint collectoss
 
 typecheck:
 	uv run mypy
