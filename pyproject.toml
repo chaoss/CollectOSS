@@ -197,6 +197,7 @@ skip_covered = true
 files = [
     'collectoss/application/db/*.py',
     'collectoss/application/environment.py',
+    'scripts/**/*.py',
 ]
 python_version = "3.11"
 ignore_missing_imports = true
