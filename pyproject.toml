@@ -196,5 +196,7 @@ follow_imports = "skip"
 disallow_untyped_defs = false
 exclude_gitignore = true
 
+
+# bandit is a security analysis tool to identify potential vulnerabilities
 [tool.bandit]
 exclude_dirs = ["tests"]
