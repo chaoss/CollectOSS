@@ -190,6 +190,7 @@ files = [
     'collectoss/application/db/*.py',
     'collectoss/application/environment.py',
 ]
+python_version = "3.11"
 ignore_missing_imports = true
 follow_imports = "skip"
 disallow_untyped_defs = false
