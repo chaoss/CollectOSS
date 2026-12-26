@@ -1,7 +1,6 @@
 #SPDX-License-Identifier: MIT
 
-.PHONY: test typecheck
-
+.PHONY: test uv docs docs-view docs-check test-db lint typecheck
 
 #
 # Testing
@@ -34,14 +33,12 @@ typecheck:
 #
 # UV installation
 #
-.PHONY: uv
 uv:
 	@ command -v uv >/dev/null 2>&1 || { echo "Installing uv..."; pip install --user uv; }
 
 #
 # Documentation
 #
-.PHONY: docs docs-view
 docs: uv
 	-rm -rf docs/build
 	uv run --only-group docs make -C docs html
