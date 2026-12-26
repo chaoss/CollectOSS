@@ -20,6 +20,7 @@ jobs:
         # detect because the malformed reST parses without warnings.
         run: make docs-check
 
+  # per-PR linting for only changed parts of the diff (reviewdog)
   run-pylint:
     name: runner / pylint
     permissions: write-all
