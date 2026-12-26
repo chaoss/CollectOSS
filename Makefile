@@ -1,6 +1,6 @@
 #SPDX-License-Identifier: MIT
 
-.PHONY: test test-data test-application test-metric-routes test-python-versions typecheck
+.PHONY: test typecheck
 
 default:
 	@ echo "Testing Commands:"
