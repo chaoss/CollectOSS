@@ -142,7 +142,7 @@ constraint-dependencies = [
     "graphql-server-core>1.1.1",
 ]
 
-
+# unit tests help ensure the functionality of the code and prevent regressions in behavior
 [tool.pytest.ini_options]
 addopts = "-ra -s"
 testpaths = [
@@ -169,7 +169,7 @@ markers = [
     "system: tests requiring Redis, or live network access, potentially including a database",
 ]
 
-
+# Coverage helps measure which parts of the code have unit tests for planning purposes
 [tool.coverage.run]
 source = ["collectoss", "keyman", "docker", "scripts", "jumpstart"]
 branch = true
@@ -184,7 +184,7 @@ omit = [
 [tool.coverage.report]
 skip_covered = true
 
-
+# mypy is a type checker, flagging violations of the contracts that functions declare. It helps with identifying correctness issues early.
 [tool.mypy]
 files = [
     'collectoss/application/db/*.py',
