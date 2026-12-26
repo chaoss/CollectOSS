@@ -204,6 +204,18 @@ files = [
     'collectoss/tasks/data_analysis/*.py',
     'collectoss/tasks/db/*.py',
     'collectoss/tasks/git/*.py',
+    #'keyman/**/*.py',
+    #'docs/**/*.py',
+    #'jumpstart/**/*.py',
+    #'collectoss/api/*.py'
+    #'collectoss/tasks/*.py'
+    #'collectoss/util/*.py',
+    #'collectoss/application/cli/*.py',
+    #'collectoss/application/*.py',
+    #'collectoss/tasks/github/*.py',
+    #'collectoss/tasks/init/*.py',
+    #'collectoss/tasks/util/*.py',
+    #'collectoss/tasks/*.py',
 ]
 python_version = "3.11"
 ignore_missing_imports = true
