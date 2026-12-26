@@ -28,24 +28,26 @@ lint-github-tasks-count:
 # Testing
 #
 
-test-data:
-	@ - docker stop test_data
-	@ - docker rm test_data
-	@ docker run -p 5434:5432 --name test_data augurlabs/augur:test_data@sha256:71da12114bf28584a9a64ede2fac0cbc8dffc8e2f4a2c61231206e2f82201c2f
 
+
+# https://docs.collectoss.org/en/latest/development-guide/testing/toc.html
 test:
+	uv run pytest
 	# @ pytest tests/test_tasks/test_github_tasks/
-	@ python3 tests/start_server.py
-	@ pytest tests/test_metrics/test_metrics_functionality/ tests/test_routes/test_api_functionality/ tests/test_tasks/ tests/test_application/ 
-	@ python3 tests/stop_server.py
+	# @ python3 tests/start_server.py
+	# @ pytest tests/test_metrics/test_metrics_functionality/ tests/test_routes/test_api_functionality/ tests/test_tasks/ tests/test_application/ 
+	# @ python3 tests/stop_server.py
 
-test-api:
-	@ python3 tests/start_server.py
-	@ pytest tests/test_metrics/test_metrics_functionality/ tests/test_routes/test_api_functionality/
-	@ python3 tests/stop_server.py
-	
+# test-api:
+	# @ python3 tests/start_server.py
+	# @ pytest tests/test_metrics/test_metrics_functionality/ tests/test_routes/test_api_functionality/
+	# @ python3 tests/stop_server.py
 
+test-db:
+	docker compose -f tests/docker-compose.yml up --wait -d
+	echo "COLLECTOSS_TEST_DB=postgresql+psycopg2://test:test@localhost:5435/scratch" > test.env
 
+	uv run --env-file="test.env" pytest
 
 
 typecheck:
