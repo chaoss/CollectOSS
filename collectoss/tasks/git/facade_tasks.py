@@ -15,8 +15,8 @@ from collectoss.tasks.git.util.facade_worker.facade_worker.analyzecommit import 
 from collectoss.tasks.git.util.facade_worker.facade_worker.utilitymethods import get_repo_commit_count, update_facade_scheduling_fields, get_facade_weight_with_commit_count
 
 from collectoss.tasks.git.util.helpers import get_absolute_clone_path
+from collectoss.tasks.github.facade_github.tasks import insert_facade_contributors
 from collectoss.tasks.github.facade_github.tasks import *
-from collectoss.tasks.github.facade_github import insert_facade_contributors
 from collectoss.tasks.git.util.facade_worker.facade_worker.config import FacadeHelper
 from collectoss.tasks.util.collection_state import CollectionState
 from collectoss.tasks.util.collection_util import get_collection_status_repo_git_from_filter
