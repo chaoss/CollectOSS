@@ -44,20 +44,13 @@ def collect_pull_requests(repo_git: str, full_collection: bool) -> int:
 
         pr_batch_size = get_batch_size()
 
-        total_count = 0
-        all_data = []
-        for pr in retrieve_all_pr_data(repo_git, logger, manifest.key_auth, core_data_last_collected):
-
-            all_data.append(pr)
-
-            if len(all_data) >= pr_batch_size:
-                process_pull_requests(all_data, f"{owner}/{repo}: Github Pr task", repo_id, logger, db_session)
-                total_count += len(all_data)
-                all_data.clear()
-
-        if all_data:
-            process_pull_requests(all_data, f"{owner}/{repo}: Github Pr task", repo_id, logger, db_session)
-            total_count += len(all_data)
+        task_name = f"{owner}/{repo}: Github Pr task"
+        total_count = process_pull_request_batches(
+            retrieve_all_pr_data(repo_git, logger, manifest.key_auth, core_data_last_collected),
+            pr_batch_size,
+            lambda batch: process_pull_requests(batch, task_name, repo_id, logger, db_session),
+            logger,
+        )
 
         if total_count == 0:
             logger.debug(f"{owner}/{repo} has no pull requests")
@@ -67,6 +60,43 @@ def collect_pull_requests(repo_git: str, full_collection: bool) -> int:
         
         
     
+def process_pull_request_batches(pull_requests, batch_size, process_batch, logger) -> int:
+    """
+    Process pull requests in batches and count the ones that were stored.
+
+    Arguments:
+        pull_requests: iterable of pr endpoint data
+        batch_size: number of pull requests to process at once
+        process_batch: called with each batch; returns False when the batch
+            could not be stored
+        logger: logging object
+
+    Returns:
+        The number of pull requests in the batches that were stored. A batch
+        that could not be stored is not counted.
+    """
+    total_count = 0
+    batch = []
+
+    def flush():
+        nonlocal total_count
+        if process_batch(batch):
+            total_count += len(batch)
+        else:
+            logger.warning(f"Could not store a batch of {len(batch)} pull requests, so they are not counted")
+        batch.clear()
+
+    for pr in pull_requests:
+        batch.append(pr)
+        if len(batch) >= batch_size:
+            flush()
+
+    if batch:
+        flush()
+
+    return total_count
+
+
 # TODO: Rename pull_request_reviewers table to pull_request_requested_reviewers
 # TODO: Fix column names in pull request labels table
 def retrieve_all_pr_data(repo_git: str, logger, key_auth, since): #-> Generator[List[Dict]]:
@@ -108,6 +138,9 @@ def process_pull_requests(pull_requests, task_name, repo_id, logger, db_session)
         repo_id: collectoss id for the repository
         logger: logging object
         db_session: sqlalchemy db object
+
+    Returns:
+        False when the pull requests could not be inserted, otherwise True.
     """
     tool_source = "Pr Task"
     tool_version = "2.0"
@@ -130,11 +163,17 @@ def process_pull_requests(pull_requests, task_name, repo_id, logger, db_session)
     pr_natural_keys = ["repo_id", "pr_src_id"]
     pr_return_columns = ["pull_request_id", "pr_url"]
     pr_string_fields = ["pr_src_title", "pr_body"]
+    if not pr_dicts:
+        # insert_data returns None for empty data too, which is not a failure.
+        return True
+
     pr_return_data = db_session.insert_data(pr_dicts, PullRequest, pr_natural_keys, 
                             return_columns=pr_return_columns, string_fields=pr_string_fields)
 
     if pr_return_data is None:
-        return
+        # insert_data gave up, for instance after running out of deadlock retries.
+        logger.error(f"{task_name}: Failed to insert {len(pr_dicts)} prs")
+        return False
 
 
     # loop through the pr_return_data (which is a list of pr_urls 
@@ -188,6 +227,8 @@ def process_pull_requests(pull_requests, task_name, repo_id, logger, db_session)
     pr_metadata_string_fields = ["pr_src_meta_label"]
     db_session.insert_data(pr_metadata_dicts, PullRequestMeta,
                         pr_metadata_natural_keys, string_fields=pr_metadata_string_fields)
+
+    return True
 
 
 def process_pull_request_review_contributor(pr_review: dict, tool_source: str, tool_version: str, data_source: str):
