@@ -40,14 +40,9 @@ def cli(ctx):
     ctx.obj = DatabaseContext()
 
 
-@cli.command("add-repos")
-@click.argument("filename", type=click.Path(exists=True))
-@test_connection
-@test_db_connection
-@with_database
-@click.pass_context
-def add_repos(ctx: click.Context, filename: str) -> None:
-    """Add repositories to CollectOSS's database from a CSV file.
+@cli.command(
+    "add-repos",
+    help="""Add repositories to CollectOSS's database from a CSV file.
 
     The CSV file can have headers (recommended):
         repo_url,repo_group_id
@@ -58,6 +53,19 @@ def add_repos(ctx: click.Context, filename: str) -> None:
 
     NOTE: The Group ID must already exist in the REPO_Groups Table.
 
+    Note:
+        If you want to add an entire GitHub organization, refer to the
+        command: collectoss db add-github-org
+    """,
+)
+@click.argument("filename", type=click.Path(exists=True))
+@test_connection
+@test_db_connection
+@with_database
+@click.pass_context
+def add_repos(ctx: click.Context, filename: str) -> None:
+    """Add repositories to CollectOSS's database from a CSV file.
+
     Args:
         ctx: Click context object containing the database engine
         filename: Path to the CSV file containing repository data
@@ -65,10 +73,6 @@ def add_repos(ctx: click.Context, filename: str) -> None:
     Raises:
         ValueError: If CSV file is malformed or exceeds size limit
         Exception: For database connection or other unexpected errors
-
-    Note:
-        If you want to add an entire GitHub organization, refer to the
-        command: collectoss db add-github-org
     """
     from collectoss.tasks.github.util.github_task_session import GithubTaskSession
     from collectoss.util.repo_load_controller import RepoLoadController
