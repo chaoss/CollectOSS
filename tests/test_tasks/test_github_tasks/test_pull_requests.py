@@ -166,8 +166,9 @@ def test_extract_data_from_pr_list(github_api_key_headers):
     tool_source = "Pr Task"
     tool_version = "2.0"
     data_source = "Github API"
+    instance_id = 1
 
-    pr_dicts, pr_mapping_data, pr_numbers, contributors = extract_data_from_pr_list(raw_pr_data, repo_id, tool_source, tool_version, data_source)
+    pr_dicts, pr_mapping_data, pr_numbers, contributors = extract_data_from_pr_list(raw_pr_data, repo_id, tool_source, tool_version, data_source, instance_id)
 
     assert pr_dicts is not None
     assert pr_mapping_data is not None
@@ -326,10 +327,13 @@ def test_insert_prs(github_api_key_headers, test_db_session, repo):
                         contributors_inserted.append(pr["user"]["login"])
                 
                 pr["cntrb_id"] = contributor["cntrb_id"]
-                
-                prs_insert.append(
-                        extract_needed_pr_data(pr, repo_id, tool_source, tool_version)
-                )
+
+                instance_id = 1 # github.com
+
+                pr_extracted = extract_needed_pr_data(pr, repo_id, tool_source, tool_version)
+                pr_extracted['instance_id'] = instance_id
+
+                prs_insert.append(pr_extracted)
                
 
             return_data = insert_prs(prs_insert, logger, "Insert contrbibutors test")
