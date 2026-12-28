@@ -5,6 +5,17 @@ on:
       - main
       - release
   pull_request:
+    paths:
+      - "collectoss/**"
+      - "docker/**"
+      - "keyman/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "metadata.py"
+      - "docker-compose.yml"
+      - "alembic.ini"
+      - "scripts/ci/**"
+      - ".github/workflows/build_docker.yml"
   release:
     types:
       - published
