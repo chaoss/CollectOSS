@@ -64,6 +64,7 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           locale: "US"
+          exclude: "tests/data/gitlab/notes*"
 
   uv-lock:
     name: runner / uv-lock
