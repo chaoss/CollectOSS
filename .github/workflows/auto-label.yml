@@ -34,3 +34,4 @@ jobs:
             if (/\bapi\b/i.test(title)) labels.add("API");
             if (/\badmin\b/i.test(title)) labels.add("admin");
             if (/\bcli\b/i.test(title)) labels.add("CLI");
+            if (/\bci\b/i.test(title)) labels.add("devops");
