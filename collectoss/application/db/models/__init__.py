@@ -10,7 +10,6 @@ from collectoss.application.db.models.data import (
     Settings,
     TopicWord,
     UnresolvedCommitEmail,
-    UtilityLog,
     ContributorRepo,
     ContributorsAlias,
     Repo,

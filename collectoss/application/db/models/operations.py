@@ -1,5 +1,5 @@
 # encoding: utf-8
-from sqlalchemy import BigInteger, SmallInteger, Column, Index, Integer, String, Table, text, UniqueConstraint, Boolean, ForeignKey, update, CheckConstraint, Sequence, DateTime, func
+from sqlalchemy import BigInteger, SmallInteger, Column, Integer, String, Table, text, UniqueConstraint, Boolean, ForeignKey, update, CheckConstraint, Sequence, DateTime, func
 from sqlalchemy.dialects.postgresql import TIMESTAMP
 from sqlalchemy.orm.exc import NoResultFound, MultipleResultsFound
 from sqlalchemy.exc import IntegrityError
@@ -106,22 +106,6 @@ class Settings(Base):
     value = Column(String)
     last_modified = Column(TIMESTAMP(precision=0), server_default=text("CURRENT_DATE"))
 
-
-t_repos_fetch_log = Table(
-    "repos_fetch_log",
-    metadata,
-    Column("repos_id", Integer, nullable=False),
-    Column("status", String(128), nullable=False),
-    Column(
-        "date",
-        TIMESTAMP(precision=0),
-        nullable=False,
-        server_default=text("CURRENT_TIMESTAMP"),
-    ),
-    Index("repos_id,statusops", "repos_id", "status"),
-    schema="operations",
-    comment="For future use when we move all working tables to the operations schema. ",
-)
 
 class WorkerHistory(Base):
     __tablename__ = "worker_history"
