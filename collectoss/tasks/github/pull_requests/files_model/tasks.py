@@ -1,5 +1,6 @@
 import logging
-from collectoss.tasks.github.pull_requests.files_model.core import *
+from collectoss.application.db.models import Repo
+from collectoss.tasks.github.pull_requests.files_model.core import pull_request_files_model
 from collectoss.tasks.github.util.github_task_session import GithubTaskManifest
 from collectoss.tasks.init.celery_app import celery_app as celery
 from collectoss.tasks.init.celery_app import SecondaryRepoCollectionTask
