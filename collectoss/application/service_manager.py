@@ -136,7 +136,14 @@ def clean_collection_status(session):
 
         UPDATE operations.collection_status
         SET facade_status='Pending', facade_task_id=NULL
-        WHERE facade_status='Failed Clone' OR facade_status='Initializing';
+        WHERE facade_status='Initializing'
+            OR (facade_status='Failed Clone' AND facade_data_last_collected IS NULL);
+
+        -- Pending is not allowed once facade_data_last_collected is set, so a
+        -- leftover Failed Clone with a date goes to Error for retry_errored_repos (#209)
+        UPDATE operations.collection_status
+        SET facade_status='Error', facade_task_id=NULL
+        WHERE facade_status='Failed Clone' AND facade_data_last_collected IS NOT NULL;
     """))
     #TODO: write timestamp for currently running repos.
 
