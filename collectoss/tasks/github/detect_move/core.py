@@ -101,6 +101,11 @@ def ping_github_for_repo_move(session, key_auth, repo, logger,collection_hook='c
 
         owner, name = extract_owner_and_repo_from_endpoint(key_auth, redirect_location, logger)
 
+        # GitHub returns the canonical-case full_name, but repo_git/repo_name
+        # are stored lowercase everywhere else (see Repo.insert_github_repo),
+        # so normalize here or a moved repo ends up capitalized in the DB.
+        owner, name = owner.lower(), name.lower()
+
         try:
             old_description = str(repo.description)
         except Exception:
