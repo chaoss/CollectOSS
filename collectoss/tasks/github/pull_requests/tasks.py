@@ -22,6 +22,11 @@ from typing import List
 
 platform_id = 1
 
+
+class PullRequestInsertError(Exception):
+    """Raised when a batch of pull requests could not be inserted."""
+
+
 @celery.task(base=CoreRepoCollectionTask)
 def collect_pull_requests(repo_git: str, full_collection: bool) -> int:
 
@@ -51,15 +56,21 @@ def collect_pull_requests(repo_git: str, full_collection: bool) -> int:
             all_data.append(pr)
 
             if len(all_data) >= pr_batch_size:
-                process_pull_requests(all_data, f"{owner}/{repo}: Github Pr task", repo_id, logger, db_session)
-                total_count += len(all_data)
+                try:
+                    process_pull_requests(all_data, f"{owner}/{repo}: Github Pr task", repo_id, logger, db_session)
+                    total_count += len(all_data)
+                except PullRequestInsertError as e:
+                    logger.warning(f"{owner}/{repo}: {e}, so the batch is not counted")
                 all_data.clear()
 
         if all_data:
-            process_pull_requests(all_data, f"{owner}/{repo}: Github Pr task", repo_id, logger, db_session)
-            total_count += len(all_data)
+            try:
+                process_pull_requests(all_data, f"{owner}/{repo}: Github Pr task", repo_id, logger, db_session)
+                total_count += len(all_data)
+            except PullRequestInsertError as e:
+                logger.warning(f"{owner}/{repo}: {e}, so the batch is not counted")
 
-        if total_count > 0:
+        if total_count == 0:
             logger.debug(f"{owner}/{repo} has no pull requests")
             return 0
 
@@ -108,6 +119,9 @@ def process_pull_requests(pull_requests, task_name, repo_id, logger, db_session)
         repo_id: collectoss id for the repository
         logger: logging object
         db_session: sqlalchemy db object
+
+    Raises:
+        PullRequestInsertError: if the pull requests could not be inserted
     """
     tool_source = "Pr Task"
     tool_version = "2.0"
@@ -134,6 +148,10 @@ def process_pull_requests(pull_requests, task_name, repo_id, logger, db_session)
                             return_columns=pr_return_columns, string_fields=pr_string_fields)
 
     if pr_return_data is None:
+        if pr_dicts:
+            # insert_data gave up, for instance after running out of deadlock retries.
+            raise PullRequestInsertError(f"Failed to insert {len(pr_dicts)} pull requests")
+        # insert_data also returns None when there is nothing to insert.
         return
 
 
