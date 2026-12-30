@@ -1,6 +1,6 @@
 import sqlalchemy as s
 from collectoss.tasks.github.util.github_graphql_data_access import GithubGraphQlDataAccess, NotFoundException, InvalidDataException
-from collectoss.application.db.models import *
+from collectoss.application.db.models import PullRequestFile, Repo
 from collectoss.tasks.github.util.util import get_owner_repo
 from collectoss.application.db.util import execute_session_query
 from collectoss.application.db.lib import get_secondary_data_last_collected, get_updated_prs, get_batch_size

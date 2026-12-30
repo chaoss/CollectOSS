@@ -1,6 +1,6 @@
 import sqlalchemy as s
 from collectoss.tasks.github.util.github_data_access import GithubDataAccess, UrlNotFoundException ## URLNotFoundException added to deal with percolation of 404 errors when the commits are not anywhere for a PR already captured. 
-from collectoss.application.db.models import *
+from collectoss.application.db.models import PullRequestCommit, Repo
 from collectoss.tasks.github.util.util import get_owner_repo
 from collectoss.application.db.util import execute_session_query
 from collectoss.application.db.lib import get_secondary_data_last_collected, get_updated_prs, get_batch_size
