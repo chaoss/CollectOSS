@@ -65,6 +65,16 @@ SCENARIOS = {
     "repo_not_found": [
         (r"^/repos/", 404, GH_NOT_FOUND),
     ],
+    # A renamed/transferred repo: GitHub answers the old location with a
+    # 301 to the repo's API URL, whose payload reports the canonical-case
+    # full_name. Shape checked against the GitHub API redirect behaviour
+    # documented for renamed repositories.
+    "repo_moved": [
+        (r"^/repos/old-owner/old-repo$", 301,
+         {"message": "Moved Permanently"},
+         {"Location": "https://api.github.com/repositories/1"}),
+        (r"^/repositories/1$", 200, {"full_name": "NVIDIA-NeMo/Guardrails"}),
+    ],
 }
 
 
@@ -188,16 +198,18 @@ class FakeGitHub:
         self.requests = []   # (method, path) of every request
         self.unmatched = []  # requests no rule could answer
 
-    def respond(self, path_regex, status, body):
+    def respond(self, path_regex, status, body, headers=None):
         """Add a rule that takes priority over the scenario's rules."""
-        self.rules.insert(0, (path_regex, status, body))
+        self.rules.insert(0, (path_regex, status, body, headers))
 
     def handle(self, request: httpx.Request) -> httpx.Response:
         """Return the first matching rule's response, or 501 if none match."""
         path = request.url.path
         self.requests.append((request.method, path))
-        for regex, status, body in self.rules:
+        for rule in self.rules:
+            regex, status, body = rule[:3]
+            headers = rule[3] if len(rule) > 3 else None
             if re.search(regex, path):
-                return httpx.Response(status, json=body)
+                return httpx.Response(status, json=body, headers=headers)
         self.unmatched.append(f"{request.method} {path}")
         return httpx.Response(501, json={"message": "FakeGitHub has no rule for this path"})
