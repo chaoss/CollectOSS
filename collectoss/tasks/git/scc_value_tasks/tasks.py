@@ -1,5 +1,5 @@
 import logging
-from collectoss.tasks.git.scc_value_tasks.core import *
+from collectoss.tasks.git.scc_value_tasks.core import value_model
 from collectoss.tasks.init.celery_app import celery_app as celery
 from collectoss.tasks.init.celery_app import FacadeRepoCollectionTask
 

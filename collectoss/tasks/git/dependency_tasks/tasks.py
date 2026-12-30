@@ -1,6 +1,6 @@
 import logging
 import traceback
-from collectoss.tasks.git.dependency_tasks.core import *
+from collectoss.tasks.git.dependency_tasks.core import generate_deps_data, generate_scorecard
 from collectoss.tasks.init.celery_app import celery_app as celery
 from collectoss.tasks.init.celery_app import FacadeRepoCollectionTask, SecondaryRepoCollectionTask
 from collectoss.tasks.util.metadata_exception import MetadataException 
