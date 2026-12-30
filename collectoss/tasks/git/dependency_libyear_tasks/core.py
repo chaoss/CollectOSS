@@ -1,5 +1,5 @@
 from datetime import datetime
-from collectoss.application.db.models import *
+from collectoss.application.db.models import RepoDepsLibyear
 from collectoss.application.db.lib import get_value, bulk_insert_dicts, get_repo_by_repo_git
 from collectoss.tasks.git.dependency_libyear_tasks.libyear_util.util import get_deps_libyear_data
 from collectoss.tasks.git.util.helpers import get_absolute_clone_path

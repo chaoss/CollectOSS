@@ -1,6 +1,6 @@
 from datetime import datetime
 import os
-from collectoss.application.db.models import *
+from collectoss.application.db.models import RepoDependency, RepoDepsScorecard
 from collectoss.application.db.lib import bulk_insert_dicts, get_repo_by_repo_git, get_value
 from collectoss.application.environment import SystemEnv
 from collectoss.tasks.git.util.helpers import get_absolute_clone_path
