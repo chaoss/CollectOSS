@@ -13,7 +13,8 @@ from collectoss.tasks.github.util.util import get_owner_repo
 from collectoss.application.db.models.operations import retrieve_owner_repos, FRONTEND_REPO_GROUP_NAME, CollectionStatus
 from collectoss.tasks.github.util.github_paginator import hit_api
 
-from collectoss.application.db.models import UserRepo, Repo, RepoGroup
+from collectoss.application.db.models import UserRepo, Repo
+from collectoss.application.db.models.data import RepoGroup
 
 def parse_org_name(string):
 
