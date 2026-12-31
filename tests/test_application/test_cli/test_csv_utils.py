@@ -160,7 +160,7 @@ class TestProcessCsv:
     def test_csv_with_headers(self, tmp_path):
         """Test processing CSV file with headers"""
         csv_file = tmp_path / "test.csv"
-        csv_file.write_text("repo_repo_url,repo_group_id_id\nhttps://github.com/chaoss/collectoss,10\nhttps://github.com/user/repo,20")
+        csv_file.write_text("repo_url,repo_group_id\nhttps://github.com/chaoss/collectoss,10\nhttps://github.com/user/repo,20")
 
         validators = {
             "repo_url": validate_git_url,
