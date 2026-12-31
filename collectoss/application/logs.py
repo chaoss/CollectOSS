@@ -11,8 +11,7 @@ import coloredlogs
 from sqlalchemy.orm import Session
 
 from collectoss.application.db.models import Config 
-from collectoss.application.config import convert_type_of_value
-from collectoss.application.db.util import execute_session_query
+from collectoss.application.db.util import execute_session_query, convert_type_of_value
 
 ROOT_PROJECT_REPO_DIRECTORY = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 
