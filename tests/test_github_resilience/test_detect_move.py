@@ -58,11 +58,6 @@ def test_moved_repo_raises_with_new_url(fake_github, captured_update):
 
 
 @pytest.mark.unit
-@pytest.mark.xfail(
-    strict=True,
-    reason="lowercasing fix is in #679, not in this PR's #675 base yet; "
-           "remove this marker once #679 lands and this is rebased",
-)
 def test_moved_repo_is_stored_lowercase(fake_github, captured_update):
     """Failure means a moved repo is written back with GitHub's canonical
     capitalization, so lowercase repo_git lookups stop matching it."""
@@ -85,7 +80,7 @@ def test_missing_redirect_location_raises(fake_github, captured_update):
     gh.respond(r"^/repos/old-owner/old-repo$", 301,
                {"message": "Moved Permanently"})
 
-    with pytest.raises(Exception, match="redirect location is not present"):
+    with pytest.raises(Exception, match="Could not get redirect location"):
         ping_github_for_repo_move(Mock(), None, _repo(), logger)
 
     assert captured_update == {}
