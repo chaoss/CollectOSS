@@ -7,7 +7,11 @@ from datetime import datetime, timedelta, timezone
 
 from collectoss.tasks.init.celery_app import celery_app as celery
 from collectoss.tasks.init.celery_app import CoreRepoCollectionTask
-from collectoss.application.db.data_parse import *
+from collectoss.application.db.data_parse import (
+    extract_issue_event_data,
+    extract_needed_contributor_data,
+    extract_pr_event_data,
+)
 from collectoss.tasks.github.util.github_data_access import GithubDataAccess, UrlNotFoundException
 from collectoss.tasks.github.util.github_random_key_auth import GithubRandomKeyAuth
 from collectoss.tasks.github.util.util import get_owner_repo

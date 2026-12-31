@@ -4,7 +4,12 @@ from datetime import datetime, timedelta, timezone
 from collectoss.tasks.github.pull_requests.core import extract_data_from_pr_list
 from collectoss.tasks.init.celery_app import celery_app as celery
 from collectoss.tasks.init.celery_app import CoreRepoCollectionTask, SecondaryRepoCollectionTask
-from collectoss.application.db.data_parse import *
+from collectoss.application.db.data_parse import (
+    extract_needed_contributor_data,
+    extract_needed_message_data,
+    extract_needed_pr_review_data,
+    extract_pr_review_message_ref_data,
+)
 from collectoss.tasks.github.util.github_data_access import GithubDataAccess, UrlNotFoundException
 from collectoss.tasks.util.worker_util import remove_duplicate_dicts
 from collectoss.tasks.github.util.util import add_key_value_pair_to_dicts, get_owner_repo
