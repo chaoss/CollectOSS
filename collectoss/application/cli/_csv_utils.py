@@ -180,10 +180,14 @@ def process_csv(
 
             # Process all rows
             for row in reader:
+                if None in row or None in row.values():
+                    logger.warning(f"Skipping malformed CSV row {reader.line_num}: {row}")
+                    continue
                 row_normalized = {k.strip().lower(): v.strip() for k, v in row.items()}
                 rows.append(row_normalized)
 
         else:
+        
             # No headers - detected_fieldnames are actually data
             logger.info("CSV has no headers, using intelligent column detection")
 
