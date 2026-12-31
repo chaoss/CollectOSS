@@ -14,7 +14,7 @@ from collectoss.tasks.frontend import (
 )
 
 from ..server import app
-from .utils import *
+from .utils import logger, toCacheFilename
 
 @app.route('/cache/file/')
 @app.route('/cache/file/<path:file>')
