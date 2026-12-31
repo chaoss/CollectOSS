@@ -155,7 +155,10 @@ def get_repo_groups(ctx: click.Context) -> pd.DataFrame:
     return df
 
 
-@cli.command("add-repo-groups")
+@cli.command(
+    "add-repo-groups",
+    help="Create new repo groups in CollectOSS's database from a CSV file.",
+)
 @click.argument("filename", type=click.Path(exists=True))
 @test_connection
 @test_db_connection
