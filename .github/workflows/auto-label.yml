@@ -35,3 +35,12 @@ jobs:
             if (/\badmin\b/i.test(title)) labels.add("admin");
             if (/\bcli\b/i.test(title)) labels.add("CLI");
             if (/\bci\b/i.test(title)) labels.add("devops");
+
+            if (labels.size > 0) {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number,
+                labels: [...labels],
+              });
+            }
