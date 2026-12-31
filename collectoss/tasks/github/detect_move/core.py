@@ -1,4 +1,4 @@
-from collectoss.tasks.github.util.github_task_session import *
+from collectoss.application.db.session import DatabaseSession
 from collectoss.application.db.models import Repo, CollectionStatus
 from collectoss.tasks.github.util.github_paginator import hit_api
 from collectoss.tasks.github.util.util import get_owner_repo

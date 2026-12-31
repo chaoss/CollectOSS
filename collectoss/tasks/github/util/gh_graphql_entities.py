@@ -1,4 +1,3 @@
-from collectoss.tasks.github.util.github_task_session import *
 #from gql import gql, Client
 #from gql.transport.aiohttp import AIOHTTPTransport
 import httpx
