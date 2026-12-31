@@ -160,7 +160,7 @@ class TestProcessCsv:
     def test_csv_with_headers(self, tmp_path):
         """Test processing CSV file with headers"""
         csv_file = tmp_path / "test.csv"
-        csv_file.write_text("repo_url,repo_group_id\nhttps://github.com/chaoss/collectoss,10\nhttps://github.com/user/repo,20")
+        csv_file.write_text("repo_repo_url,repo_group_id_id\nhttps://github.com/chaoss/collectoss,10\nhttps://github.com/user/repo,20")
 
         validators = {
             "repo_url": validate_git_url,
@@ -357,3 +357,26 @@ class TestEdgeCases:
 
         result = process_csv(str(csv_file), validators)
         assert len(result) == 100
+
+@pytest.mark.unit
+class TestMalformedHeaderedRows:
+    """Malformed headered rows are skipped with a warning"""
+
+    def test_extra_and_missing_fields_skipped(self, tmp_path, caplog):
+        import logging
+
+        csv_file = tmp_path / "repos.csv"
+        csv_file.write_text(
+            "repo_url,repo_group_id\n"
+            "https://github.com/chaoss/collectoss,10\n"
+            "https://github.com/chaoss/augur,10,extra\n"
+            "https://github.com/chaoss/grimoirelab\n"
+            "https://github.com/chaoss/perceval,10\n"
+        )
+        with caplog.at_level(logging.WARNING):
+            result = process_repo_csv(str(csv_file))
+        assert result == [
+            {"repo_url": "https://github.com/chaoss/collectoss", "repo_group_id": "10"},
+            {"repo_url": "https://github.com/chaoss/perceval", "repo_group_id": "10"},
+        ]
+        assert caplog.text.count("Skipping malformed CSV row") == 2
