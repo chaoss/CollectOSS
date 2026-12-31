@@ -37,6 +37,11 @@ class GitlabApiKeyHandler():
         self.redis_key_list = RedisList(self.oauth_redis_key)
 
         self.config_key = self.get_config_key()
+        if self.config_key:
+            stripped_config_key = self.config_key.strip()
+            if stripped_config_key and stripped_config_key != self.config_key:
+                self.logger.warning("GitLab API key in config had leading or trailing whitespace. It was stripped.")
+            self.config_key = stripped_config_key
 
         self.keys = self.get_api_keys()
 
@@ -104,8 +109,10 @@ class GitlabApiKeyHandler():
                 time.sleep(5)
                 attempts += 1
 
-        if self.config_key is not None:
+        if self.config_key:
             keys += [self.config_key]
+        elif self.config_key is not None:  # None means it was never set
+            self.logger.warning("GitLab API key is an empty string. Please, add a valid one.")
 
         if len(keys) == 0:
             return []
