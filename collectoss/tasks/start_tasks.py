@@ -7,16 +7,18 @@ from sqlalchemy import and_,update
 import sqlalchemy as s
 
 
-from collectoss.tasks.github.contributors import *
-from collectoss.tasks.github.events import *
-from collectoss.tasks.github.issues import *
-from collectoss.tasks.github.messages import *
-from collectoss.tasks.github.pull_requests.tasks import *
-from collectoss.tasks.github.repo_info.tasks import *
-from collectoss.tasks.github.releases.tasks import *
+from collectoss.tasks.github.contributors import grab_comitters
+from collectoss.tasks.github.events import collect_events
+from collectoss.tasks.github.issues import collect_issues
+from collectoss.tasks.github.messages import collect_github_messages
+from collectoss.tasks.github.pull_requests.tasks import (
+    collect_pull_request_review_comments,
+    collect_pull_request_reviews,
+    collect_pull_requests,
+)
 from collectoss.application.environment import SystemEnv
 if SystemEnv.get('COLLECTOSS_DOCKER_DEPLOY') != "1":
-    from collectoss.tasks.data_analysis import *
+    from collectoss.tasks.data_analysis import machine_learning_phase
 from collectoss.tasks.github.detect_move.tasks import detect_github_repo_move_core, detect_github_repo_move_secondary
 from collectoss.tasks.github.releases.tasks import collect_releases
 from collectoss.tasks.github.repo_info.tasks import collect_repo_info, collect_linux_badge_info
@@ -28,13 +30,23 @@ from collectoss.tasks.github.traffic import collect_github_repo_clones_data
 from collectoss.tasks.gitlab.merge_request_task import collect_gitlab_merge_requests, collect_merge_request_metadata, collect_merge_request_commits, collect_merge_request_files, collect_merge_request_comments
 from collectoss.tasks.gitlab.issues_task import collect_gitlab_issues, collect_gitlab_issue_comments
 from collectoss.tasks.gitlab.events_task import collect_gitlab_issue_events, collect_gitlab_merge_request_events
-from collectoss.tasks.git.facade_tasks import *
-from collectoss.tasks.db.refresh_materialized_views import *
+from collectoss.tasks.git.facade_tasks import facade_phase, git_update_commit_count_weight
 from collectoss.tasks.init.celery_app import celery_app as celery
 from collectoss.application.db.session import DatabaseSession
 from collectoss.application.db.models import CollectionStatus, Repo
 from collectoss.tasks.util.collection_state import CollectionState
-from collectoss.tasks.util.collection_util import *
+from collectoss.tasks.util.collection_util import (
+    CollectionRequest,
+    CollectionTaskRoutine,
+    core_task_success_util,
+    facade_task_success_util,
+    get_enabled_phase_names_from_config,
+    get_enabled_phase_names_from_config_session,
+    get_newly_added_repos,
+    issue_pr_task_update_weight_util,
+    ml_task_success_util,
+    secondary_task_success_util,
+)
 from collectoss.tasks.git.util.facade_worker.facade_worker.utilitymethods import get_facade_weight_time_factor
 from collectoss.application.db import get_session
 from collectoss.application.db.lib import execute_sql
