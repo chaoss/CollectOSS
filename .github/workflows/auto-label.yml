@@ -41,7 +41,7 @@ jobs:
               await github.rest.issues.addLabels({
                 owner,
                 repo,
-                issue_number,
+                issue_number: number,
                 labels: [...labels],
               });
             }
