@@ -20,6 +20,7 @@ jobs:
         # detect because the malformed reST parses without warnings.
         run: make docs-check
 
+  # per-PR linting for only changed parts of the diff (reviewdog)
   run-pylint:
     name: runner / pylint
     permissions: write-all
@@ -33,6 +34,24 @@ jobs:
           level: warning
           glob_pattern: "**/*.py"
           filter_mode: "diff_context"
+  
+  # ensures that files specified in pyproject.toml are type checked with mypy globally
+  global-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: uv sync --locked --dev
+
+      - name: Run mypy
+        run: uv run mypy
 
   misspell:
     name: runner / misspell
@@ -45,6 +64,8 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           locale: "US"
+          exclude: |
+            ./tests/data/gitlab/*
 
   uv-lock:
     name: runner / uv-lock

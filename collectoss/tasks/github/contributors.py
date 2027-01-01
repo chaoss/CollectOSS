@@ -10,7 +10,8 @@ from collectoss.application.db.models import Contributor
 from collectoss.application.db.util import execute_session_query
 from collectoss.application.db.data_parse import extract_needed_contributor_data as extract_github_contributor
 
-from collectoss.application.db.lib import bulk_insert_dicts, get_session, batch_insert_contributors
+from collectoss.application.db import get_session
+from collectoss.application.db.lib import bulk_insert_dicts, batch_insert_contributors
 from collectoss.tasks.github.util.github_random_key_auth import GithubRandomKeyAuth
 import json
 

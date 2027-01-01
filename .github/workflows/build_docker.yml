@@ -5,6 +5,17 @@ on:
       - main
       - release
   pull_request:
+    paths:
+      - "collectoss/**"
+      - "docker/**"
+      - "keyman/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "metadata.py"
+      - "docker-compose.yml"
+      - "alembic.ini"
+      - "scripts/ci/**"
+      - ".github/workflows/build_docker.yml"
   release:
     types:
       - published
@@ -177,8 +188,7 @@ jobs:
 
   test-e2e-podman:
     name: End-to-end test (Podman)
-    # ubuntu-latest (26.04) breaks rootless Podman network teardown
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Remove unnecessary files from the base image
         run: |

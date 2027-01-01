@@ -18,7 +18,7 @@ from collectoss.application.db.lib import get_value
 from collectoss.application.config import SystemConfig
 from ..server import app, db_session
 
-from collectoss.application.db.lib import get_session
+from collectoss.application.db import get_session
 
 logger = logging.getLogger(__name__)
 

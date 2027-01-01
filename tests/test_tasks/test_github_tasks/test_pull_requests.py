@@ -5,8 +5,6 @@ import logging
 from sqlalchemy.sql import text
 
 from collectoss.tasks.github.pull_requests.core import *
-from collectoss.application.db.session import DatabaseSession
-from collectoss.application.db.models import Config 
 from collectoss.tasks.util.ContributorUUID import GithubUUID
 from collectoss.application.db.data_parse import extract_needed_contributor_data
 
@@ -14,26 +12,17 @@ logger = logging.getLogger(__name__)
 not_provided_cntrb_id = '00000000-0000-0000-0000-000000000000'
 nan_cntrb_id = '01000000-0000-0000-0000-000000000000'
 
-@pytest.fixture
-def github_api_key_headers():
-
-    with DatabaseSession(logger) as session:
-
-        api_key = session.query(Config).filter(Config.section_name == "Keys", Config.setting_name == "github_api_key").one().value
-
-        headers = {"Authorization": f'token {api_key}'}
-
-        yield headers
-
-
+@pytest.mark.unit
 @pytest.mark.parametrize("pr_number", [1, 2, 26])
-def test_extract_data_from_pr(github_api_key_headers, pr_number):
+def test_extract_data_from_pr(fake_github, pr_number):
+
+    fake_github("pull_requests")
     
     url = f"https://api.github.com/repos/operate-first/blueprint/pulls/{str(pr_number)}" 
 
     with httpx.Client() as client:
 
-        data = client.request(method="GET", url=url, headers=github_api_key_headers, timeout=180).json()
+        data = client.request(method="GET", url=url).json()
 
         metadata_keys = ["head", "base"]
 
@@ -104,7 +93,10 @@ def test_extract_data_from_pr(github_api_key_headers, pr_number):
         assert len(contributors) == contributors_len
         
 
-def test_extract_data_from_pr_list(github_api_key_headers):
+@pytest.mark.unit
+def test_extract_data_from_pr_list(fake_github):
+
+    fake_github("pull_requests")
 
     base_url = f"https://api.github.com/repos/operate-first/blueprint/pulls/" 
 
@@ -123,7 +115,7 @@ def test_extract_data_from_pr_list(github_api_key_headers):
 
         with httpx.Client() as client:
 
-            data = client.request(method="GET", url=url, headers=github_api_key_headers, timeout=180).json()
+            data = client.request(method="GET", url=url).json()
 
             raw_pr_data.append(data)
 
@@ -208,8 +200,11 @@ def test_extract_data_from_pr_list(github_api_key_headers):
 
 
 
+@pytest.mark.database
 @pytest.mark.parametrize("pr_number", [1, 2, 3, 4, 5, 6, 7, 26])
-def test_insert_pr_contributors(github_api_key_headers, test_db_session, pr_number):
+def test_insert_pr_contributors(fake_github, test_db_session, pr_number):
+
+    fake_github("pull_requests")
 
     try:
 
@@ -218,7 +213,7 @@ def test_insert_pr_contributors(github_api_key_headers, test_db_session, pr_numb
         contributors = []
         with httpx.Client() as client:
 
-            data = client.request(method="GET", url=url, headers=github_api_key_headers, timeout=180).json()
+            data = client.request(method="GET", url=url).json()
 
             metadata_keys = ["head", "base"]
 
@@ -263,13 +258,13 @@ def test_insert_pr_contributors(github_api_key_headers, test_db_session, pr_numb
 
         with test_db_session.engine.connect() as connection:
 
-            result = connection.execute(f"SELECT * FROM data.contributors WHERE cntrb_id!='{not_provided_cntrb_id}' AND cntrb_id!='{nan_cntrb_id}'").fetchall()
+            result = connection.execute(text(f"SELECT * FROM data.contributors WHERE cntrb_id!='{not_provided_cntrb_id}' AND cntrb_id!='{nan_cntrb_id}'")).fetchall()
 
             assert result is not None
             assert len(result) == len(unique_contributors)
 
             for row_tuple in result:
-                row = dict(row_tuple)
+                row = dict(row_tuple._mapping)
 
                 assert row["cntrb_login"] in unique_contributors
 
@@ -277,20 +272,25 @@ def test_insert_pr_contributors(github_api_key_headers, test_db_session, pr_numb
 
          with test_db_session.engine.connect() as connection:
 
-                connection.execute(f"DELETE FROM data.contributors WHERE cntrb_id!='{not_provided_cntrb_id}' AND cntrb_id!='{nan_cntrb_id}';")
+                connection.execute(text(f"DELETE FROM data.contributors WHERE cntrb_id!='{not_provided_cntrb_id}' AND cntrb_id!='{nan_cntrb_id}';"))
+                connection.commit()
 
 repos = []
-repos.append({"owner": "chaoss", "repo": "augur"})
+# chaoss/augur is a dead placeholder repo; the pull_requests scenario only
+# serves blueprint data
 repos.append({"owner": "operate-first", "repo": "blueprint"})
+@pytest.mark.database
 @pytest.mark.parametrize("repo", repos)
-def test_insert_prs(github_api_key_headers, test_db_session, repo):
+def test_insert_prs(fake_github, test_db_session, repo):
+
+    fake_github("pull_requests")
 
     url = f"https://api.github.com/repos/{repo['owner']}/{repo['repo']}/pulls?state=all&direction=asc"
 
     try:
         with httpx.Client() as client:
 
-            prs = client.request(method="GET", url=url, headers=github_api_key_headers, timeout=180).json()
+            prs = client.request(method="GET", url=url).json()
 
             urls = [pr["url"] for pr in prs]
 
@@ -321,7 +321,8 @@ def test_insert_prs(github_api_key_headers, test_db_session, repo):
                         INSERT INTO "data"."repo" ("repo_id", "repo_group_id", "repo_git", "repo_path", "repo_name", "repo_added", "repo_type", "url", "owner_id", "description", "primary_language", "created_at", "forked_from", "updated_at", "repo_archived_date_collected", "repo_archived", "tool_source", "tool_version", "data_source", "data_collection_date") VALUES (1, 1, 'https://github.com/chaoss/collectoss', NULL, NULL, '2022-08-15 21:08:07', '', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'CLI', '1.0', 'Git', '2022-08-15 21:08:07');
                         """)
 
-                        connection.execute(query, **contributor)
+                        connection.execute(query, contributor)
+                        connection.commit()
 
                         contributors_inserted.append(pr["user"]["login"])
                 
@@ -336,7 +337,7 @@ def test_insert_prs(github_api_key_headers, test_db_session, repo):
 
             with test_db_session.engine.connect() as connection:
 
-                result = connection.execute(f"SELECT * FROM data.pull_requests;").fetchall()
+                result = connection.execute(text(f"SELECT * FROM data.pull_requests;")).fetchall()
 
                 assert result is not None
                 assert len(result) == len(prs) == len(return_data)
@@ -345,7 +346,7 @@ def test_insert_prs(github_api_key_headers, test_db_session, repo):
                     assert type(return_data[0]) == dict
 
                 for row_tuple in result:
-                    row = dict(row_tuple)
+                    row = dict(row_tuple._mapping)
 
                     assert row["pr_url"] in urls
 
@@ -353,15 +354,19 @@ def test_insert_prs(github_api_key_headers, test_db_session, repo):
 
          with test_db_session.engine.connect() as connection:
 
-            connection.execute(f"DELETE FROM data.pull_requests;")
-            connection.execute("""DELETE FROM "data"."repo";
+            connection.execute(text(f"DELETE FROM data.pull_requests;"))
+            connection.execute(text("""DELETE FROM "data"."repo";
                                 DELETE FROM "data"."repo_groups";
-                                """)
-            connection.execute(f"DELETE FROM data.contributors WHERE cntrb_id!='{not_provided_cntrb_id}' AND cntrb_id!='{nan_cntrb_id}';")
+                                """))
+            connection.execute(text(f"DELETE FROM data.contributors WHERE cntrb_id!='{not_provided_cntrb_id}' AND cntrb_id!='{nan_cntrb_id}';"))
+            connection.commit()
 
 
 
-def test_map_other_pr_data_to_pr(github_api_key_headers):
+@pytest.mark.unit
+def test_map_other_pr_data_to_pr(fake_github):
+
+    fake_github("pull_requests")
 
     pr_numbers = [1, 2, 3, 4, 5, 6]
     base_url = "https://api.github.com/repos/operate-first/blueprint/pulls/"
@@ -378,7 +383,7 @@ def test_map_other_pr_data_to_pr(github_api_key_headers):
         
         with httpx.Client() as client:
 
-            pr = client.request(method="GET", url=url, headers=github_api_key_headers, timeout=180).json()
+            pr = client.request(method="GET", url=url).json()
 
             raw_pr_data.append(pr)
 

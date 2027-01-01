@@ -20,7 +20,8 @@ from textblob import TextBlob
 from collections import Counter
 
 from collectoss.tasks.init.celery_app import celery_app as celery
-from collectoss.application.db.lib import get_value, get_session, get_repo_by_repo_git
+from collectoss.application.db import get_session
+from collectoss.application.db.lib import get_value, get_repo_by_repo_git
 from collectoss.application.db.models import RepoClusterMessage, RepoTopic, TopicWord
 from collectoss.tasks.init.celery_app import MLRepoCollectionTask
 

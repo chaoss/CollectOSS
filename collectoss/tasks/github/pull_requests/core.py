@@ -2,7 +2,14 @@ import logging
 
 from typing import Dict, List, Tuple, Optional
 
-from collectoss.application.db.data_parse import *
+from collectoss.application.db.data_parse import (
+    extract_needed_contributor_data,
+    extract_needed_pr_assignee_data,
+    extract_needed_pr_data,
+    extract_needed_pr_label_data,
+    extract_needed_pr_metadata,
+    extract_needed_pr_reviewer_data,
+)
 from collectoss.application.db.session import DatabaseSession
 from collectoss.application.db.lib import bulk_insert_dicts, batch_insert_contributors
 from collectoss.tasks.github.util.util import add_key_value_pair_to_dicts

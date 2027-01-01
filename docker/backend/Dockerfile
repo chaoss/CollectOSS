@@ -97,9 +97,11 @@ RUN find keyman -type d -exec chmod u=rwx,go=rx {} + && find keyman -type f -exe
 RUN find scripts -exec chmod u=rwx,go=rx {} +
 
 
-# Install the main project
+# Install the main project. uv reuses here the cached wheel and doesn't
+# reinstall it, unless pyproject.toml changed (especially not on source
+# changes). => --reinstall-package takes care of this case
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --no-dev --no-editable --no-build-isolation
+    uv sync --no-dev --no-editable --no-build-isolation --reinstall-package collectoss
 
 # We aren't going to activate the virtualenv (manually or via uv run), so we
 # need adjust the PATH

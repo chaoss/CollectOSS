@@ -31,6 +31,9 @@ def get_session():
     if Session is None:
         # if the session is not initialized then call get_engine to initialize it
         get_engine()
+
+    if Session is None:
+        raise RuntimeError("Session factory failed to properly initialize")
     
     session = Session()
     try:

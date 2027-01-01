@@ -1,4 +1,4 @@
-from collectoss.tasks.github.util.github_task_session import *
+from collectoss.application.db.session import DatabaseSession
 from collectoss.application.db.models import Repo, CollectionStatus
 from collectoss.tasks.github.util.github_paginator import hit_api
 from collectoss.tasks.github.util.util import get_owner_repo
@@ -100,6 +100,11 @@ def ping_github_for_repo_move(session, key_auth, repo, logger,collection_hook='c
             raise Exception(f"ERROR: Could not get redirect location for repo: {url}")
 
         owner, name = extract_owner_and_repo_from_endpoint(key_auth, redirect_location, logger)
+
+        # GitHub returns the canonical-case full_name, but repo_git/repo_name
+        # are stored lowercase everywhere else (see Repo.insert_github_repo),
+        # so normalize here or a moved repo ends up capitalized in the DB.
+        owner, name = owner.lower(), name.lower()
 
         try:
             old_description = str(repo.description)

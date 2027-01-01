@@ -9,7 +9,8 @@ from collectoss.tasks.gitlab.gitlab_api_handler import GitlabApiHandler
 from collectoss.application.db.data_parse import extract_gitlab_mr_event_data, extract_gitlab_issue_event_data
 from collectoss.tasks.github.util.util import get_gitlab_repo_identifier
 from collectoss.application.db.models import Issue, IssueEvent, PullRequest, PullRequestEvent, Repo
-from collectoss.application.db.lib import bulk_insert_dicts, get_repo_by_repo_git, get_session
+from collectoss.application.db import get_session
+from collectoss.application.db.lib import bulk_insert_dicts, get_repo_by_repo_git
 from collectoss.tasks.gitlab.gitlab_random_key_auth import GitlabRandomKeyAuth
 
 

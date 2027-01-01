@@ -6,9 +6,7 @@ from collectoss.tasks.github.util.github_graphql_data_access import GithubGraphQ
 from collectoss.tasks.github.util.github_paginator import hit_api
 from collectoss.tasks.github.util.util import get_owner_repo
 from collectoss.tasks.github.util.gh_graphql_entities import request_graphql_dict
-from collectoss.application.db.models import *
 from collectoss.application.db.lib import execute_sql
-from collectoss.tasks.github.util.github_task_session import *
 from collectoss.application.db.models.data import RepoBadging
 from urllib.parse import quote
 

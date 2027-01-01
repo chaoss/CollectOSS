@@ -9,7 +9,8 @@ import sqlalchemy as s
 from collectoss.tasks.data_analysis.message_insights.message_sentiment import get_senti_score
 
 from collectoss.tasks.init.celery_app import celery_app as celery
-from collectoss.application.db.lib import get_value, get_session, get_repo_by_repo_git
+from collectoss.application.db import get_session
+from collectoss.application.db.lib import get_value, get_repo_by_repo_git
 from collectoss.application.db.models import PullRequestAnalysis
 from collectoss.tasks.init.celery_app import MLRepoCollectionTask
 
