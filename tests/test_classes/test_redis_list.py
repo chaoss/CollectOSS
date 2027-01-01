@@ -170,3 +170,18 @@ class TestRedisList:
         redis_list.clear()
 
         fake_redis.delete.assert_called_once_with(redis_list.redis_list_key)
+
+    def test_delitem_returns_none(self):
+        """Deletes the element at index and returns None.
+
+        Regression test for #645 where a leftover uncommented `return True`
+        caused __delitem__ to return True instead of None.
+        """
+        redis_list, fake_redis = build_redis_list()
+        fake_redis.lpop.return_value = ["a", "b"]
+
+        result = redis_list.__delitem__(1)
+
+        assert result is None
+        fake_redis.lpop.assert_called_once_with(redis_list.redis_list_key, 2)
+        fake_redis.lpush.assert_called_once_with(redis_list.redis_list_key, "a")
