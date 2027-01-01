@@ -869,8 +869,6 @@ class Repo(Base):
         server_default=text("''::character varying"),
         comment='This field is intended to indicate if the repository is the "main instance" of a repository in cases where implementations choose to add the same repository to more than one repository group. In cases where the repository group is of rg_type Github Organization then this repo_type should be "primary". In other cases the repo_type should probably be "user created". We made this a varchar in order to hold open the possibility that there are additional repo_types we have not thought about. ',
     )
-    url = Column(String)
-    owner_id = Column(Integer)
     description = Column(String)
     primary_language = Column(String)
     created_at = Column(String)
