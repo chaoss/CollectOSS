@@ -1,4 +1,5 @@
 import logging
+import traceback
 
 
 from collectoss.tasks.init.celery_app import celery_app as celery

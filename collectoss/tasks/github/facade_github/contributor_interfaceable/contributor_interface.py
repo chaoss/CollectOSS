@@ -304,7 +304,7 @@ def get_login_with_supplemental_data(logger, auth, commit_data):
     try:
         match = login_json['items'][0]
     except IndexError as e:
-        logger.error(f"Ran into error {e} when parsing users with search url: {url}\n return dict: {login_json}")
+        logger.error(f"Ran into error {e} when parsing users for email: {commit_data.get('email_raw')}\n return dict: {login_json}")
         return None
 
     for item in login_json['items']:
