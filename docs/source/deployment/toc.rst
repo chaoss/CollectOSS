@@ -8,6 +8,7 @@ This section details describes production deployment of CollectOSS.
    :maxdepth: 1
 
    production
+   backup-restore
 
 **THIS SECTION IS UNDER CONSTRUCTION.**
 
