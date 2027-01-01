@@ -4,7 +4,7 @@ def map_dependencies(dict, key, type):
     deps = list()
     if not dict:
         return []
-    for name, info in dict[key].items():
+    for name, info in dict.get(key, {}).items():
         Dict = {'name': name, 'requirement': info, 'type': type, 'package': 'NPM'}
         deps.append(Dict)
     return deps
