@@ -255,13 +255,41 @@ def nadia_project_labeling_badge(repo_group_id, repo_id=None):
         return {}
 
     get_unique_contributor_ids_sql = s.sql.text("""
-        SELECT repo_id, COUNT(*) AS repo_contributor_count FROM
-        (
-        SELECT cntrb_id, repo_id, COUNT(*) FROM explorer_contributor_actions GROUP BY cntrb_id, repo_id
-        ) a
-        WHERE repo_id= :repo_id_param
-        GROUP BY repo_id
-        ORDER BY repo_id;
+        -- UNION counts an actor only once, including the legacy NULL group.
+        WITH contributor_ids AS (
+            SELECT repo_id, cmt_ght_author_id AS cntrb_id FROM data.commits
+            UNION
+            SELECT repo_id, reporter_id FROM data.issues WHERE pull_request IS NULL
+            UNION
+            SELECT i.repo_id, e.cntrb_id
+            FROM data.issues i JOIN data.issue_events e USING (issue_id)
+            WHERE i.pull_request IS NULL AND e.action = 'closed'
+            UNION
+            SELECT repo_id, pr_augur_contributor_id FROM data.pull_requests
+            UNION
+            SELECT p.repo_id, e.cntrb_id
+            FROM data.pull_requests p JOIN data.pull_request_events e USING (pull_request_id)
+            WHERE e.action = 'merged' OR (e.action = 'closed' AND p.pr_merged_at IS NULL)
+            UNION
+            SELECT p.repo_id, r.cntrb_id
+            FROM data.pull_requests p JOIN data.pull_request_reviews r USING (pull_request_id)
+            UNION
+            SELECT p.repo_id, m.cntrb_id
+            FROM data.pull_requests p
+            JOIN data.pull_request_message_ref ref USING (pull_request_id)
+            JOIN data.message m USING (msg_id)
+            UNION
+            -- Preserve the existing attribution of an issue comment to its reporter.
+            SELECT i.repo_id, i.reporter_id
+            FROM data.issues i
+            JOIN data.issue_message_ref ref USING (issue_id)
+            JOIN data.message m USING (msg_id)
+            WHERE i.closed_at <> m.msg_timestamp
+        )
+        SELECT ids.repo_id, COUNT(*) AS repo_contributor_count
+        FROM contributor_ids ids JOIN data.repo r ON r.repo_id = ids.repo_id
+        WHERE ids.repo_id = :repo_id_param
+        GROUP BY ids.repo_id;
     """).bindparams(repo_id_param=repo_id)
 
     with current_app.engine.connect() as conn:
