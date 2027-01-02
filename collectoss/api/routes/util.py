@@ -225,7 +225,7 @@ def get_repos_for_dosocs():
 
 @app.route('/{}/repo-groups/<repo_group_id>/get-issues'.format(API_VERSION))
 @app.route('/{}/repos/<repo_id>/get-issues'.format(API_VERSION))
-def get_issues(repo_group_id, repo_id=None):
+def get_issues(repo_group_id=None, repo_id=None):
     if not repo_id:
         get_issues_sql = s.sql.text("""
             SELECT issue_title,
