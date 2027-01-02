@@ -4,8 +4,7 @@ Defines utility functions used by the collectoss api views
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from flask import render_template, flash, url_for
-from .init import init_logging
-from .init import *
+from .init import configFile, init_logging, init_settings, settings
 from collectoss.application.db.lib import get_value
 import urllib.error, math, yaml, urllib3, time, math
 
