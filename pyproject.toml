@@ -66,7 +66,6 @@ dependencies = [
     "tenacity==8.3.0",
     "tensorflow==2.15.0",
     "textblob==0.15.3",
-    "textual>=0.73.0",
     "tomli>=2.2.1 ; python_full_version < '3.11'",
     "toolz>=0.8.2",
     "tornado==6.4.1",
@@ -180,7 +179,7 @@ markers = [
 
 # Coverage helps measure which parts of the code have unit tests for planning purposes
 [tool.coverage.run]
-source = ["collectoss", "keyman", "docker", "scripts", "jumpstart"]
+source = ["collectoss", "keyman", "docker", "scripts"]
 branch = true
 # Record paths relative to the repository root, so reports from different
 # machines can be compared or combined.
@@ -207,7 +206,6 @@ files = [
     'collectoss/tasks/git/*.py',
     #'keyman/**/*.py',
     #'docs/**/*.py',
-    #'jumpstart/**/*.py',
     #'collectoss/api/*.py'
     #'collectoss/tasks/*.py'
     #'collectoss/util/*.py',
