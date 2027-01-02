@@ -18,6 +18,7 @@ CollectOSS Documentation
    docker/toc
    schema/toc
    procedures/toc
+   migration/toc
 .. 
 
 ..
