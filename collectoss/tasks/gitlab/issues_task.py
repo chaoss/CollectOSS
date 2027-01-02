@@ -148,7 +148,7 @@ def process_issues(issues, task_name, repo_id, logger) -> None:
     issue_string_columns = ["issue_title", "issue_body"]
     issue_return_columns = ["gh_issue_id", "issue_id"]
 
-    issue_return_data = bulk_insert_dicts(logger, issue_dicts, Issue, issue_natural_keys, return_columns=issue_return_columns, string_fields=issue_string_columns)
+    issue_return_data = bulk_insert_dicts(logger, issue_dicts, Issue, issue_natural_keys, return_columns=issue_return_columns, string_fields=issue_string_columns, sort_key="gh_issue_id")
 
     issue_label_dicts = []
     issue_assignee_dicts = []
@@ -333,7 +333,7 @@ def process_gitlab_issue_messages(data, task_name, repo_id, logger, session):
     message_return_columns = ["msg_id", "platform_msg_id"]
     message_string_fields = ["msg_text"]
     message_return_data = bulk_insert_dicts(logger, message_dicts, Message, message_natural_keys, 
-                                                return_columns=message_return_columns, string_fields=message_string_fields)
+                                                return_columns=message_return_columns, string_fields=message_string_fields, sort_key="platform_msg_id")
     
     issue_message_ref_dicts = []
     for data in message_return_data:

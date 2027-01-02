@@ -132,7 +132,7 @@ def process_merge_requests(data, task_name, repo_id, logger):
     pr_natural_keys = ["repo_id", "pr_src_id"]
     pr_string_fields = ["pr_src_title", "pr_body"]
     pr_return_columns = ["pull_request_id", "pr_src_id"]
-    pr_return_data = bulk_insert_dicts(logger, merge_requests, PullRequest, pr_natural_keys, return_columns=pr_return_columns, string_fields=pr_string_fields)
+    pr_return_data = bulk_insert_dicts(logger, merge_requests, PullRequest, pr_natural_keys, return_columns=pr_return_columns, string_fields=pr_string_fields, sort_key="pr_src_id")
 
 
     mr_assignee_dicts = []
@@ -258,7 +258,7 @@ def process_gitlab_mr_messages(data, task_name, repo_id, logger, session):
     message_return_columns = ["msg_id", "platform_msg_id"]
     message_string_fields = ["msg_text"]
     message_return_data = bulk_insert_dicts(logger, message_dicts, Message, message_natural_keys, 
-                                                return_columns=message_return_columns, string_fields=message_string_fields)
+                                                return_columns=message_return_columns, string_fields=message_string_fields, sort_key="platform_msg_id")
     
     mr_message_ref_dicts = []
     for data in message_return_data:
