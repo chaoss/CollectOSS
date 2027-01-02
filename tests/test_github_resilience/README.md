@@ -47,10 +47,11 @@ def test_no_messages_when_issues_and_prs_disabled(fake_github):
 
 - `gh = fake_github("scenario")` starts the fake.
 - `gh.respond(path_regex, status, body)` adds a one-off response that takes
-  priority over the scenario.
+  priority over the scenario. Pass `headers={...}` for responses that need
+  them (e.g. a 301 redirect's `Location`); scenario rules can carry headers
+  as an optional fourth tuple element.
 - `gh.requests` lists every `(method, path)` the code asked for.
 - A test fails if the code requests a path with no rule, even when the code
   catches the error.
 
-Not modeled yet: response headers (pagination, rate limits, redirects) and
-query strings.
+Not modeled yet: pagination/rate-limit headers and query strings.
