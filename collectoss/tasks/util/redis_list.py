@@ -131,7 +131,7 @@ class RedisList(MutableSequence):
     #     if redis.lpos(name=self.redis_list_key, value=str(value)) is None:
     #         return False
 
-        return True
+    #     return True
 
     def insert(self, index: int, value: Any):
         """Inserts the paramater value at the given index
