@@ -357,3 +357,42 @@ class TestEdgeCases:
 
         result = process_csv(str(csv_file), validators)
         assert len(result) == 100
+
+@pytest.mark.unit
+class TestMalformedHeaderedRows:
+    """Malformed headered rows are skipped with a warning"""
+
+    def test_extra_and_missing_fields_skipped(self, tmp_path, caplog):
+        import logging
+
+        csv_file = tmp_path / "repos.csv"
+        csv_file.write_text(
+            "repo_url,repo_group_id\n"
+            "https://github.com/chaoss/collectoss,10\n"
+            "https://github.com/chaoss/augur,10,extra\n"
+            "https://github.com/chaoss/grimoirelab\n"
+            "https://github.com/chaoss/perceval,10\n"
+        )
+        with caplog.at_level(logging.WARNING):
+            result = process_repo_csv(str(csv_file))
+        assert result == [
+            {"repo_url": "https://github.com/chaoss/collectoss", "repo_group_id": "10"},
+            {"repo_url": "https://github.com/chaoss/perceval", "repo_group_id": "10"},
+        ]
+        assert caplog.text.count("Skipping malformed CSV row") == 2
+
+    def test_declared_extra_column(self, tmp_path, caplog):
+        path = tmp_path / "groups.csv"
+        path.write_text("repo_group_id,repo_group_name,note\n1,first,value\n2,second,\n")
+        rows = process_repo_group_csv(str(path))
+        assert [row["note"] for row in rows] == ["value", ""]
+        assert not caplog.records
+
+    def test_consistently_undeclared_extra_column(self, tmp_path, caplog):
+        path = tmp_path / "groups.csv"
+        path.write_text("repo_group_id,repo_group_name\n1,first,value\n2,second,value\n")
+        assert process_repo_group_csv(str(path)) == []
+        assert caplog.messages == [
+            "Skipping malformed CSV row 2: wrong number of fields",
+            "Skipping malformed CSV row 3: wrong number of fields",
+        ]
